@@ -46,6 +46,13 @@ pre{margin:10px 0 0;background:var(--p2);border:1px solid var(--line);border-rad
 .chk{list-style:none;margin:0 0 24px;padding:0}.chk li{display:grid;grid-template-columns:30px 1fr auto;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.chk i{font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:rgba(255,255,255,.12);color:var(--mut)}.chk .y i{background:#16a34a;color:#fff}.chk li:not(.y){color:var(--mut)}.chk b{font:600 15px var(--mono)}
 .big{display:flex;align-items:baseline;gap:12px;margin:0 0 8px}.big strong{font-size:64px;line-height:1;letter-spacing:-.05em}.big span{color:var(--mut);font-size:16px}
 h3{font-size:17px;letter-spacing:-.02em;margin:0 0 4px}details{border-top:1px solid var(--line);padding:14px 0}summary{cursor:pointer;font-weight:600}
+.need{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 18px}.need span{font:600 13px var(--mono);border:1px solid var(--line);border-radius:999px;padding:3px 10px}.need .y{color:#4ade80}.need .n{color:var(--reds);border-color:rgba(255,59,78,.5)}
+.tray{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}.tray button{border:1px solid var(--line);background:var(--p2);border-radius:999px;padding:7px 14px;font-size:14px;cursor:grab}.tray button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}.tray .add{cursor:pointer;color:var(--mut);background:none;border-style:dashed}
+.hubs{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}.hub{border:1px solid rgba(255,255,255,.16);border-top:3px solid var(--red);border-radius:18px;background:var(--p2);padding:14px}.hub h3{margin:0 0 10px}.hub h4{font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--mut);margin:14px 0 6px}
+.ports{display:grid;gap:6px}.ports.sv{grid-template-columns:repeat(3,1fr)}.ports.sv .full{grid-column:1/-1}
+.port{display:flex;align-items:center;gap:8px;border-radius:12px;background:#000;border:1px solid var(--line);min-width:0}.port>i{font:600 13px var(--mono);color:var(--mut);padding-left:10px}.slot{flex:1;border:0;background:none;text-align:left;color:var(--mut);padding:8px 6px;font-size:13px;min-width:0}.can{border-color:rgba(255,59,78,.55)}.can .slot{color:var(--ink)}.can:hover,.over{background:rgba(225,29,46,.2)}
+.full{padding:8px 6px 8px 0;flex-wrap:nowrap}.full .bd{flex:1;min-width:0;display:grid;gap:5px}.full .tp{display:flex;justify-content:space-between;gap:8px}.full .mv{border:0;background:none;padding:0;font-size:14px;font-weight:600;text-align:left}.full .mv[aria-pressed=true]{color:var(--reds)}.full em{font:600 12px var(--mono);color:var(--mut)}.full em.f{color:#4ade80}.full em.b{color:#fbbf24}.full input,.full select{width:100%;padding:5px 9px;font-size:14px}.full input{font-family:var(--mono)}.full small{color:var(--reds);font-size:12px;line-height:1.35}.full small:empty{display:none}.full .x{border:0;background:none;color:var(--mut);font-size:18px;padding:4px 8px;align-self:start}.full .x:hover{color:var(--reds)}
+.sw{display:flex;align-items:center;gap:8px;font-size:14px;margin-left:auto}.sw input{width:18px;height:18px;accent-color:var(--red)}
 #drop{position:fixed;inset:12px;border:2px dashed var(--red);border-radius:18px;background:rgba(0,0,0,.82);display:none;place-items:center;font-size:28px;font-weight:700;letter-spacing:-.03em;z-index:9}
 @media(max-width:940px){main{flex:none;grid-template-columns:minmax(0,1fr);padding:12px}.panel{min-height:560px}.nums{grid-template-columns:1fr 1fr}.nums div:nth-child(2){border-right:0}.nums div:nth-child(-n+2){border-bottom:1px solid var(--line)}header{padding:12px}h1{width:100%}#run{margin-left:auto}.first .panel{order:-1;min-height:0;overflow:visible}.go{overflow:visible}.exs button{flex-direction:column;gap:2px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -69,7 +76,7 @@ h3{font-size:17px;letter-spacing:-.02em;margin:0 0 4px}details{border-top:1px so
     <div class="nums"><div><span>Position (x, y)</span><b id="nx"></b></div><div><span>Heading</span><b id="nh"></b></div><div><span>Balls held</span><b id="nb"></b></div><div><span>Points</span><b id="np"></b></div></div>
   </section>
   <section class="panel">
-    <div class="tabs" role="tablist" id="tabs"><button role="tab" data-t="res">Results</button><button role="tab" data-t="code">Code</button><button role="tab" data-t="bot">Robot</button></div>
+    <div class="tabs" role="tablist" id="tabs"><button role="tab" data-t="res">Results</button><button role="tab" data-t="code">Code</button><button role="tab" data-t="wire">Wiring</button><button role="tab" data-t="bot">Robot</button></div>
     <div class="pane go" id="p-go">
       <h2>See where your auto goes.</h2>
       <p>Add your autonomous code and it runs right away on the BIOBUZZ field.</p>
@@ -85,6 +92,15 @@ h3{font-size:17px;letter-spacing:-.02em;margin:0 0 4px}details{border-top:1px so
       <input type="file" id="fi" multiple accept=".java" hidden><input type="file" id="di" webkitdirectory hidden>
     </div>
     <div class="pane scroll" id="p-res"><div id="out"></div><details id="teld"><summary>Telemetry from your code</summary><pre id="tel"></pre></details></div>
+    <div class="pane scroll" id="p-wire">
+      <h3>Wire your robot</h3>
+      <p class="note">Pick a part, click the port it plugs into, and name it the same as in your code.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 18px"><button class="pill" id="wfill" style="padding:8px 18px">Fill in from my code</button><button class="gh" id="wclr">Unplug all</button><label class="sw" id="wsw"><input type="checkbox" id="won"> Use this wiring</label></div>
+      <div id="wneed"></div>
+      <b id="whint" role="status"></b><div class="tray" id="tray"></div>
+      <div class="hubs" id="hubs"></div><datalist id="wnm"></datalist><datalist id="wns"></datalist>
+      <p class="note" style="margin-top:16px">While the auto plays, running motors light up on the robot: green is forward, orange is backward. Sensors do not need wiring here.</p>
+    </div>
     <div class="pane scroll" id="p-bot">
       <h3>Start position</h3>
       <p class="note">Drag the robot on the field. If your code sets a start pose, that one is used.</p>
@@ -732,6 +748,7 @@ class Sim {
   get t() { return this.t0 === null ? this.now - 1e3 : this.now - this.t0; }
   get tt() { return this.t0 === null ? -0.001 : this.now - this.t0; }
   ev(type, text, extra) { this.events.push(Object.assign({ t: this.tt, type, text, line: this.l }, extra)); }
+  ev0(type, text) { this.events.push({ t: -0.001, type, text, line: 0 }); }
   once(key, type, text) { if (!this.warned.has(key)) { this.warned.add(key); this.ev(type, text); } }
   guard() { if (++this.ops > 3e6) { this.ops = 0; throw new Error('This loop ran 3 million times without any time passing. It looks endless.'); } }
 
@@ -802,7 +819,8 @@ class Sim {
     const c = this.c, M = this.motors, off = this.off; let tf = 0, tl = 0, tw = 0, tau = 0.1;
     const W = { fl: 0, fr: 0, bl: 0, br: 0 }; let coast = false; const maxW = c.vf / (c.wx + c.wy);
     for (const k in M) { const m = M[k]; m.eff = off ? 0 : m.out(); if (m.role in W) { W[m.role] = Math.abs(m.eff) < 0.04 ? 0 : m.eff; if (m.zpb === 'FLOAT') coast = true; } }
-    if (this.cmd && !off) { const q = this.cmd; tf = q.f; tl = q.l; tw = q.w; tau = 0.05; }
+    const swapped = this.cmd && !off && this.perm; if (swapped) { const q = this.cmdWheels(); for (const k in q) if (this.perm[k] in W) W[this.perm[k]] = q[k]; }
+    if (this.cmd && !off && !swapped) { const q = this.cmd; tf = q.f; tl = q.l; tw = q.w; tau = 0.05; }
     else { tf = (W.fl + W.fr + W.bl + W.br) / 4 * c.vf; tl = -(W.fl - W.fr - W.bl + W.br) / 4 * c.vs; tw = -(W.fl - W.fr + W.bl - W.br) / 4 * maxW; if (!tf && !tl && !tw && coast) tau = 0.4; }
     // motors cannot speed the robot up or slow it down faster than the wheels grip
     const k = 1 - Math.exp(-dt / tau), lim = (v, t, a) => v + clamp((t - v) * k, -a * dt, a * dt);
@@ -828,6 +846,8 @@ class Sim {
     }
     if (this.now - this.lastRec >= 0.02) this.rec();
   }
+  // the wheel powers behind a Pedro drive command
+  cmdWheels() { const c = this.c, F = this.cmd.f / c.vf, L = this.cmd.l / c.vs, T = this.cmd.w * (c.wx + c.wy) / c.vf; return { fl: F - L - T, fr: F + L + T, bl: F + L - T, br: F - L + T }; }
   play(dt, feed, gateOpen) {
     const c = this.c, r = FIELD.ballR; this.pickT -= dt; this.flowerT -= dt; this.outT -= dt;
     const inn = feed > 0.1;
@@ -854,7 +874,12 @@ class Sim {
     if (why) this.ev('miss', 'Shot misses: ' + why, { x: this.x, y: this.y });
     else { H.w += 1; this.ev('shot', `Shot into the ${side}-side CELL (${this.held} left)`); if (H.w >= 8 - 1e-6) { H.up *= -1; H.w = 0; this.tips++; this.tipLog.push([this.t, a, H.up]); this.ev('tip', `HIVE TIP ${this.tips} (+20)`); } }
   }
-  rec() { this.lastRec = this.now; const g = n => { for (const k in this.motors) if (this.motors[k].role === n) return this.motors[k].eff || 0; return 0; }; this.trace.push([this.tt, this.x, this.y, this.h, this.held, this.fly, this.l, this.telNow, g('fl'), g('fr'), g('bl'), g('br')]); }
+  rec() {
+    this.lastRec = this.now; const W = { fl: 0, fr: 0, bl: 0, br: 0 }, P = {}; for (const k in this.motors) { const m = this.motors[k], e = m.eff || 0; if (m.role in W) W[m.role] = e; if (Math.abs(e) > 0.01) P['m' + k] = e; }
+    if (this.cmd && !this.off) { const q = this.cmdWheels(); for (const k in q) W[this.perm ? this.perm[k] : k] = q[k]; }
+    let gate = 0; for (const k in this.servos) { const v = this.servos[k]; P['s' + k] = v.cr ? v.power : v.pos; if (v.role === 'gate' && v.pos !== null && this.gate0[k] !== undefined && Math.abs(v.pos - this.gate0[k]) >= 0.04) gate = 1; }
+    this.trace.push([this.tt, this.x, this.y, this.h, this.held, this.fly, this.l, this.telNow, W.fl, W.fr, W.bl, W.br, P, gate]);
+  }
   score() { const leave = !this.onWall(), park = this.inZone(this.o.alliance); return { leave, park, tips: this.tips, total: (leave ? 3 : 0) + (park ? 5 : 0) + 20 * this.tips }; }
 }
 
@@ -1015,25 +1040,34 @@ function makeSDK($, compiled, files) {
   S.Range = { clip: (v, a, b) => clamp(v, a, b), scale: (n, a, b, c, d) => (d - c) / (b - a) * (n - a) + c, throwIfRangeIsInvalid() { } };
 
   /* devices */
+  const WHEEL = { fl: 'front left wheel', fr: 'front right wheel', bl: 'back left wheel', br: 'back right wheel' };
+  // wiring: cfg.wires = [{ n: name, type: 'm' | 's', role, port }] or nothing (then every name the code asks for exists)
+  const wire = (type, n) => $.c.wires && $.c.wires.find(w => w.type === type && w.n === n);
+  const noWire = (type, n, t) => { const o = $.c.wires.find(w => w.n === n), near = $.c.wires.find(w => w.type === type && w.n.toLowerCase().trim() === n.toLowerCase().trim()); return jx('IllegalArgumentException', `Unable to find a hardware device with name "${n}" and type ${t}. ` + (near ? `The wiring has "${near.n}", and capital letters and spaces must match.` : o ? `"${n}" is wired as a ${o.type === 'm' ? 'motor' : 'servo'}.` : `Nothing is wired with that name. Fix the name in the Wiring tab or in your code.`)); };
+  $.wiring = { WHEEL, wire, noWire };
   const role = n => {
-    const m = $.c.map && $.c.map[n]; if (m) return m; const s = n.toLowerCase().replace(/[^a-z]/g, ' ').trim(), q = n.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().replace(/[^a-z]+/g, ' ').trim(), w = ' ' + q + ' ';
+    const w0 = wire('m', n); if (w0) { const g = guess(n); if (g.length === 2 && w0.role.length === 2 && g !== w0.role) $.once('wire' + n, 'warn', `"${n}" sounds like the ${WHEEL[g]}, but it is wired to the ${WHEEL[w0.role]}.`); return w0.role; }
+    const m = $.c.map && $.c.map[n]; return m || guess(n);
+  };
+  const guess = n => {
+    const s = n.toLowerCase().replace(/[^a-z]/g, ' ').trim(), q = n.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().replace(/[^a-z]+/g, ' ').trim(), w = ' ' + q + ' ';
     if (/shoot|fly|launch|outtake/.test(s)) return 'shoot'; if (/intake|transfer|feed|midtake|index|spindex|conveyor|roller/.test(s)) return 'feed'; if (/turret|arm|lift|slide|hood|wrist|climb/.test(s)) return 'other';
     const f = /front| f /.test(w), b = /back|rear| b | r[lr] /.test(w), l = /left| l /.test(w), r = /right| r /.test(w); if ((f !== b) && (l !== r)) return (f ? 'f' : 'b') + (l ? 'l' : 'r'); const z = s.replace(/ |motor|drive|wheel|mtr|m$/g, ''); return { fl: 'fl', fr: 'fr', bl: 'bl', br: 'br', lf: 'fl', rf: 'fr', lb: 'bl', rb: 'br', rl: 'bl', rr: 'br', lr: 'bl', leftfront: 'fl', rightfront: 'fr', leftback: 'bl', leftrear: 'bl', rightback: 'br', rightrear: 'br' }[z] || 'other';
   };
   const num = (v, w) => { if (typeof v !== 'number' || v !== v) throw jx('IllegalArgumentException', `${w} got a value that is not a number (NaN)`); return v; };
   class Motor {
-    constructor(n) { this.$is = ['DcMotor', 'DcMotorEx', 'DcMotorSimple', 'HardwareDevice', 'MotorEx']; this.n = n; this.role = role(n); this.max = this.role.length === 2 ? $.c.vf * $.c.tpi : n === $.c.turret ? 1500 : 2800; this.ticks = 0; this.zero = 0; this.vel = 0; this.power = 0; this.vt = null; this.mode = Mode.RUN_WITHOUT_ENCODER; this.target = 0; this.tset = false; this.dir = Dir.FORWARD; this.zpb = 'BRAKE'; this.eff = 0; this.tol = 10; this.en = true; }
+    constructor(n) { this.$is = ['DcMotor', 'DcMotorEx', 'DcMotorSimple', 'HardwareDevice', 'MotorEx']; this.n = n; this.role = role(n); this.port = (wire('m', n) || { port: 'CM0' }).port; this.max = this.role.length === 2 ? $.c.vf * $.c.tpi : n === $.c.turret ? 1500 : 2800; this.ticks = 0; this.zero = 0; this.vel = 0; this.power = 0; this.vt = null; this.mode = Mode.RUN_WITHOUT_ENCODER; this.target = 0; this.tset = false; this.dir = Dir.FORWARD; this.zpb = 'BRAKE'; this.eff = 0; this.tol = 10; this.en = true; }
     out() { if (!this.en) return 0; if (this.mode === Mode.STOP_AND_RESET_ENCODER) return 0; if (this.mode === Mode.RUN_TO_POSITION) { const e = this.target - this.pos(), lim = Math.abs(this.vt !== null ? this.vt / this.max : this.power); return Math.abs(e) < 3 ? 0 : clamp(e / (this.max * 0.12), -1, 1) * lim; } return this.vt !== null ? clamp(this.vt / this.max, -1, 1) : this.power; }
     pos() { return this.ticks - this.zero; } setPower(p) { this.power = clamp(num(p, this.n + '.setPower()'), -1, 1); this.vt = null; if (this.role.length === 2 && $.cmd && p !== 0) $.cmd = null; } getPower() { return this.power; }
     setVelocity(v, u) { num(v, this.n + '.setVelocity()'); this.vt = u ? v * u.k / (2 * Math.PI) * 28 : v; this.power = clamp(this.vt / this.max, -1, 1); if (Math.abs(this.vt) > this.max * 1.02) $.once('v' + this.n, 'warn', `${this.n}.setVelocity(${Math.round(v)}) is faster than the ${Math.round(this.max)} ticks/s the simulator assumes for it.`); } getVelocity(u) { return u ? this.vel / 28 * 2 * Math.PI / u.k : this.vel; }
     setMode(m) { if (m === Mode.STOP_AND_RESET_ENCODER) this.zero = this.ticks; if (m === Mode.RUN_TO_POSITION && !this.tset) throw jx('RuntimeException', `Set the target position of "${this.n}" (setTargetPosition) before RUN_TO_POSITION`); this.mode = m; } getMode() { return this.mode; }
     setDirection(d) { this.dir = d; } getDirection() { return this.dir; } setZeroPowerBehavior(z) { this.zpb = z.$name; } getZeroPowerBehavior() { return Zpb[this.zpb]; } setTargetPosition(t) { this.target = Math.trunc(num(t, this.n + '.setTargetPosition()')); this.tset = true; } getTargetPosition() { return this.target; } setTargetPositionTolerance(t) { this.tol = t; } getTargetPositionTolerance() { return this.tol; } getCurrentPosition() { return Math.round(this.pos()); } isBusy() { return this.mode === Mode.RUN_TO_POSITION && Math.abs(this.target - this.pos()) > this.tol; }
-    setPIDFCoefficients() { } setVelocityPIDFCoefficients() { } setPositionPIDFCoefficients() { } getPIDFCoefficients() { return new S.PIDFCoefficients(10, 3, 0, 0); } setMotorEnable() { this.en = true; } setMotorDisable() { this.en = false; } isMotorEnabled() { return this.en; } getCurrent() { return Math.abs(this.eff) * 3; } setCurrentAlert() { } isOverCurrent() { return false; } getPortNumber() { return 0; } getMotorType() { return new S.MotorConfigurationType(); } setMotorType() { } getController() { return stub('controller', 1); } getDeviceName() { return this.n; } getConnectionInfo() { return this.n; } close() { } resetDeviceConfigurationForOpMode() { }
+    setPIDFCoefficients() { } setVelocityPIDFCoefficients() { } setPositionPIDFCoefficients() { } getPIDFCoefficients() { return new S.PIDFCoefficients(10, 3, 0, 0); } setMotorEnable() { this.en = true; } setMotorDisable() { this.en = false; } isMotorEnabled() { return this.en; } getCurrent() { return Math.abs(this.eff) * 3; } setCurrentAlert() { } isOverCurrent() { return false; } getPortNumber() { return +this.port.slice(2); } getMotorType() { return new S.MotorConfigurationType(); } setMotorType() { } getController() { return stub('controller', 1); } getDeviceName() { return this.n; } getConnectionInfo() { return this.n; } close() { } resetDeviceConfigurationForOpMode() { }
     setRunMode(m) { this.setMode(m); } setInverted(b) { this.dir = b ? Dir.REVERSE : Dir.FORWARD; } set(p) { this.setPower(p); }
   }
   S.MotorConfigurationType = class { clone() { return this; } getTicksPerRev() { return 28; } getMaxRPM() { return 6000; } getAchieveableMaxTicksPerSecond() { return 2800; } setAchieveableMaxRPMFraction() { } };
   S.DcMotorSimple = class { }; S.DcMotorSimple.Direction = Dir; S.DcMotor = class { }; Object.assign(S.DcMotor, { RunMode: Mode, ZeroPowerBehavior: Zpb, Direction: Dir }); S.DcMotorEx = class { }; Object.assign(S.DcMotorEx, { RunMode: Mode, ZeroPowerBehavior: Zpb, Direction: Dir });
-  class Servo { constructor(n, cr) { this.$is = cr ? ['CRServo', 'DcMotorSimple', 'HardwareDevice'] : ['Servo', 'ServoImplEx', 'HardwareDevice']; this.n = n; this.cr = cr; this.pos = null; this.power = 0; this.dir = Dir.FORWARD; this.role = cr ? 'feed' : /gate|stop|block|kick|feed|release|pusher|trigger/i.test(n) ? 'gate' : 'other'; this.lo = 0; this.hi = 1; } setPosition(p) { this.pos = clamp(num(p, this.n + '.setPosition()'), 0, 1); } getPosition() { return this.pos === null ? 0 : this.pos; } setPower(p) { this.power = clamp(num(p, this.n + '.setPower()'), -1, 1); } getPower() { return this.power; } setDirection(d) { this.dir = d; } getDirection() { return this.dir; } scaleRange() { } setPwmRange() { } setPwmEnable() { } setPwmDisable() { } getController() { return stub('controller', 1); } getDeviceName() { return this.n; } close() { } }
+  class Servo { constructor(n, cr) { this.$is = cr ? ['CRServo', 'DcMotorSimple', 'HardwareDevice'] : ['Servo', 'ServoImplEx', 'HardwareDevice']; this.n = n; this.cr = cr; this.pos = null; this.power = 0; this.dir = Dir.FORWARD; const w = wire('s', n); this.role = w ? w.role : cr ? 'feed' : /gate|stop|block|kick|feed|release|pusher|trigger/i.test(n) ? 'gate' : 'other'; this.lo = 0; this.hi = 1; } setPosition(p) { this.pos = clamp(num(p, this.n + '.setPosition()'), 0, 1); } getPosition() { return this.pos === null ? 0 : this.pos; } setPower(p) { this.power = clamp(num(p, this.n + '.setPower()'), -1, 1); } getPower() { return this.power; } setDirection(d) { this.dir = d; } getDirection() { return this.dir; } scaleRange() { } setPwmRange() { } setPwmEnable() { } setPwmDisable() { } getController() { return stub('controller', 1); } getDeviceName() { return this.n; } close() { } }
   S.Servo = class { }; S.Servo.Direction = Dir; S.ServoImplEx = S.Servo; S.CRServo = class { }; S.CRServo.Direction = Dir; S.CRServoImplEx = S.CRServo; S.PwmControl = { PwmRange: class { } };
 
   class IMU { constructor() { this.$is = ['IMU', 'BNO055IMU', 'HardwareDevice']; this.z = $.h; } initialize() { return true; } resetYaw() { this.z = $.h; } getRobotYawPitchRollAngles() { const y = wrapA($.h - this.z); return new S.YawPitchRollAngles(AU.RADIANS, y, 0, 0, 0); } getRobotAngularVelocity(u) { const w = u ? $.w / u.k : $.w; return { xRotationRate: 0, yRotationRate: 0, zRotationRate: w }; } getRobotOrientation(a, o, u) { const y = wrapA($.h - this.z) / u.k; return { firstAngle: y, secondAngle: 0, thirdAngle: 0 }; } getAngularOrientation(a, o, u) { return this.getRobotOrientation(a, o, u || AU.RADIANS); } isGyroCalibrated() { return true; } close() { } }
@@ -1058,6 +1092,7 @@ function makeSDK($, compiled, files) {
   const volt = { getVoltage: () => 12.5, getDeviceName: () => 'Control Hub', $is: ['VoltageSensor'] }, hub = { setBulkCachingMode() { }, clearBulkCache() { }, getInputVoltage: () => 12.5, getCurrent: () => 3, isParent: () => true, isNotResponding: () => false, getModuleAddress: () => 173, getSerialNumber: () => 'sim', setConstant() { }, $is: ['LynxModule'] };
   const dev = {}; const mk = (t, n) => {
     if (typeof n !== 'string') throw jx('IllegalArgumentException', 'hardwareMap.get(...) needs a device name');
+    if ($.c.wires) { const ty = /Motor/.test(t) ? 'm' : /Servo/.test(t) ? 's' : null; if (ty && !wire(ty, n)) throw noWire(ty, n, t); }
     const k = t + '|' + n; const sim = (key, f) => dev[key] || (dev[key] = f());
     switch (t) {
       case 'DcMotor': case 'DcMotorEx': case 'DcMotorSimple': case 'MotorEx': return $.motors[n] || ($.motors[n] = new Motor(n));
@@ -1069,7 +1104,7 @@ function makeSDK($, compiled, files) {
     }
   };
   const mapping = t => ({ get: n => mk(t, n), iterator: () => { const v = t === 'VoltageSensor' ? [volt] : []; let i = 0; return { hasNext: () => i < v.length, next: () => v[i++] }; }, [Symbol.iterator]: () => (t === 'VoltageSensor' ? [volt] : [])[Symbol.iterator](), size: () => 1 });
-  const hardwareMap = { get: (c, n) => typeof c === 'string' ? mk(guessT(c), c) : mk(c.$class, n), tryGet: (c, n) => mk(c.$class, n), getAll: c => new List(c.$class === 'LynxModule' ? [hub] : c.$class === 'VoltageSensor' ? [volt] : []), dcMotor: mapping('DcMotor'), servo: mapping('Servo'), crservo: mapping('CRServo'), voltageSensor: mapping('VoltageSensor'), appContext: stub('appContext', 1), colorSensor: mapping('ColorSensor'), digitalChannel: mapping('DigitalChannel'), touchSensor: mapping('TouchSensor'), analogInput: mapping('AnalogInput'), $is: ['HardwareMap'] }; S.HardwareMap = class { };
+  const hardwareMap = { get: (c, n) => typeof c === 'string' ? mk(guessT(c), c) : mk(c.$class, n), tryGet: (c, n) => { const ty = /Motor/.test(c.$class) ? 'm' : /Servo/.test(c.$class) ? 's' : null; return $.c.wires && ty && !wire(ty, n) ? null : mk(c.$class, n); }, getAll: c => new List(c.$class === 'LynxModule' ? [hub] : c.$class === 'VoltageSensor' ? [volt] : []), dcMotor: mapping('DcMotor'), servo: mapping('Servo'), crservo: mapping('CRServo'), voltageSensor: mapping('VoltageSensor'), appContext: stub('appContext', 1), colorSensor: mapping('ColorSensor'), digitalChannel: mapping('DigitalChannel'), touchSensor: mapping('TouchSensor'), analogInput: mapping('AnalogInput'), $is: ['HardwareMap'] }; S.HardwareMap = class { };
   const guessT = n => /imu/i.test(n) ? 'IMU' : /pinpoint|odo/i.test(n) ? 'GoBildaPinpointDriver' : /servo|gate|claw/i.test(n) ? 'Servo' : /lime/i.test(n) ? 'Limelight3A' : /cam/i.test(n) ? 'WebcamName' : 'DcMotor';
 
   /* telemetry and gamepads */
@@ -1200,7 +1235,9 @@ function pedro($, S, { call, stub, quiet, List, En, jx, Odo }) {
     *cbs(P, all) { for (const b of P.cb) { if (b.s !== this.k || this.fired.has(b)) continue; if (b.t !== undefined ? this.u >= b.t || all : b.ms !== undefined ? ($.now - this.ts) * 1e3 >= b.ms : yield* call(b.cond)) { this.fired.add(b); yield* call(b.f); } } }
     updateDrivetrain() { } updateErrors() { } updateVectors() { } updateCallbacks() { } setConstants() { } updateConstants() { }
   }
-  let one = null; const fol = () => one || (one = new Follower()); S.Follower = class { $make() { return fol(); } }; S.FollowerBuilder = class { $make() { const b = new Proxy({}, { get: (t, k) => k === 'build' ? () => fol() : typeof k === 'symbol' || k[0] === '$' ? undefined : () => b }); return b; } };
+  // Pedro drives the wheels by the names in its constants, so those must be wired too
+  const pedroWires = () => { const { WHEEL, wire, noWire } = $.wiring; $.pedro = $.c.pedro || {}; $.usesPedro = true; if (!$.c.wires) return; const perm = {}; let off = false; for (const k in $.pedro) { const n = $.pedro[k], w = wire('m', n); if (!w) throw noWire('m', n, 'DcMotorEx'); perm[k] = w.role; if (w.role !== k) { off = true; $.ev('warn', `Pedro uses "${n}" as the ${WHEEL[k]}, but it is wired to ${WHEEL[w.role] ? 'the ' + WHEEL[w.role] : 'another motor'}.`); } } if (off) $.perm = perm; };
+  let one = null; const fol = () => { if (!one) { pedroWires(); one = new Follower(); } return one; }; S.Follower = class { $make() { return fol(); } }; S.FollowerBuilder = class { $make() { const b = new Proxy({}, { get: (t, k) => k === 'build' ? () => fol() : typeof k === 'symbol' || k[0] === '$' ? undefined : () => b }); return b; } };
   S.Constants = { createFollower: fol, create: fol, setConstants() { } };
   quiet('FollowerConstants', 'MecanumConstants', 'PinpointConstants', 'PathConstraints', 'TwoWheelConstants', 'ThreeWheelConstants', 'ThreeWheelIMUConstants', 'DriveEncoderConstants', 'OTOSConstants', 'SwerveConstants', 'Encoder', 'Localizer', 'PoseTracker', 'FConstants', 'LConstants', 'Mecanum', 'MecanumConfig', 'PinpointLocalizer', 'PinpointConfig', 'Foresight', 'ForesightConfig', 'OTOSLocalizer', 'OTOSConfig', 'TwoWheelLocalizer', 'TwoWheelConfig', 'ThreeWheelLocalizer', 'ThreeWheelConfig', 'ConfigVar', 'Controller', 'PIDController', 'Loggers', 'PathCallback', 'PathPoint', 'PedroCoordinates', 'FTCCoordinates', 'InvertedFTCCoordinates', 'PredictiveBrakingCoefficients', 'PredictiveBrakingController', 'KalmanFilterParameters', 'Drivetrain', 'CustomIMU', 'FieldManager', 'PanelsField', 'Drawing', 'Style');
   // Pedro 3
@@ -1252,10 +1289,16 @@ function sdkHas(path) {
 }
 
 // Runs one OpMode start to finish. onProgress(share) may return a promise so the page stays responsive.
+// the drive motor names in Pedro's constants, such as leftFrontMotorName("lf")
+function pedroNames(files) {
+  const o = {}, re = /\b(left|right|front|back|rear)(Left|Right|Front|Back|Rear)(?:Motor)?(?:Name)?\s*[(=]\s*"([^"]+)"/g;
+  for (const f of files) { const t = f.text.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\/\/[^\n]*/g, ' '); let m; while (m = re.exec(t)) { const w = (m[1] + m[2]).toLowerCase(), e = /front/.test(w) ? 'f' : /back|rear/.test(w) ? 'b' : '', d = /left/.test(w) ? 'l' : /right/.test(w) ? 'r' : ''; if (e && d) o[e + d] = m[3]; } }
+  return o;
+}
 async function runOpMode(files, pickId, cfg, start, opts, onProgress) {
   let comp; try { comp = compileJava(files, sdkHas); } catch (e) { if (!(e instanceof JavaError)) throw e; return { error: { msg: e.message, file: e.file, line: e.line, when: 'reading the code' } }; }
   const op = comp.opmodes.find(o => o.cls === pickId) || comp.opmodes.find(o => o.auto && !o.off) || comp.opmodes[0]; if (!op) return { error: { msg: 'No OpMode found. A class needs @Autonomous (or @TeleOp) above it.' }, opmodes: [] };
-  const sim = new Sim(cfg, start, opts), S = makeSDK(sim), where = l => ({ file: files[Math.floor(l / 1e5)]?.name, line: l % 1e5 }); let error = null;
+  cfg = { ...cfg, pedro: pedroNames(files) }; const sim = new Sim(cfg, start, opts), S = makeSDK(sim), where = l => ({ file: files[Math.floor(l / 1e5)]?.name, line: l % 1e5 }); let error = null;
   if (files.some(f => /^\s*import\s+(static\s+)?com\.acmerobotics\.roadrunner/m.test(f.text))) sim.ev('warn', 'Road Runner is not supported yet, so its paths do not move the robot here.');
   try {
     new Function('S', 'R', 'K', '$', comp.code)(S, S.$R, S.$K, sim); const g = S.$run(op.id); let t = Date.now();
@@ -1263,6 +1306,7 @@ async function runOpMode(files, pickId, cfg, start, opts, onProgress) {
   } catch (e) { if (sim.dead) { sim.ev('warn', 'Your code kept running after the 30 seconds. Check opModeIsActive() in every loop, or the robot app may restart.'); } else if (!e.$stop && !(sim.stopReq && e.$cls === 'InterruptedException')) { error = { msg: S.$s(e.$cls || e.$k ? e : e.message || String(e)).replace(/^(\w+): /, (m, c) => e.$cls ? c + ': ' : m), ...where(sim.l), when: 'running', t: sim.tt, raw: e }; } }
   // let the match clock run out with the motors off, as on the robot
   sim.ops = 0; sim.cmd = null; for (const n in sim.motors) { sim.motors[n].power = 0; sim.motors[n].vt = null; sim.motors[n].en = false; } if (sim.t0 === null) sim.start(); sim.dead = false; const endCode = sim.tt; sim.stopReq = false; while (sim.tt < sim.o.secs + 0.5) { sim.now += 0.01; while (sim.phys + 0.005 <= sim.now) { sim.step(0.005); sim.phys += 0.005; } } sim.rec();
+  if (cfg.wires && !error) { const idle = cfg.wires.filter(w => !(w.type === 'm' ? sim.motors : sim.servos)[w.n] && !(sim.usesPedro && w.role.length === 2)).map(w => w.n || 'a part with no name'); if (idle.length) sim.ev0('info', 'Wired, but this code never uses it: ' + idle.join(', ')); }
   return { sim, op, opmodes: comp.opmodes, error, endCode, score: sim.score(), where };
 }
 
@@ -1272,11 +1316,11 @@ const EXAMPLES=[{"name":"PedroShootPark.java","text":"package org.firstinspires.
 const $id=i=>document.getElementById(i),ctx=$id('field').getContext('2d'),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),R2D=180/Math.PI;
 const pic=new Image();pic.onload=()=>draw();pic.src=PIC;
 const KEY='biobuzz-auto-sim';let S0={};try{S0=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
-const st=Object.assign({files:[],cur:0,op:'',al:'red',robot:'main',cfg:{},map:{},presses:'',start:null,tab:'res'},S0);
+const st=Object.assign({files:[],cur:0,op:'',al:'red',robot:'main',cfg:{},map:{},presses:'',start:null,tab:'res',wire:null,won:false},S0);
 let res=null,t=0,playing=false,running=false,stale=false,drag=null,hover=null,busy=0;
 const empty=()=>st.files.every(f=>!f.text.trim());let pasting=false;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
-const cfg=()=>({...ROBOTS[st.robot],...st.cfg,map:st.map});
+const cfg=()=>({...ROBOTS[st.robot],...st.cfg,map:st.map,wires:st.won&&plugged().length?plugged().map(p=>({n:p.name,type:p.type,role:p.role,port:p.port})):undefined});
 const wallStart=()=>{const c=cfg();return st.al==='red'?{x:59.25,y:W0+c.back,h:Math.PI/2}:{x:84.75,y:W1-c.back,h:-Math.PI/2}};
 const startP=()=>st.start||wallStart();
 
@@ -1293,33 +1337,33 @@ $id('files').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.da
 $id('ta').oninput=()=>{const f=st.files[st.cur];f.text=$id('ta').value;const m=/public\s+(?:final\s+|abstract\s+)*class\s+(\w+)/.exec(strip(f.text));if(m&&f.name!==m[1]+'.java'){f.name=m[1]+'.java';const b=$id('files').querySelector(`[data-i="${st.cur}"]`);b.textContent=f.name}gutter();drawOps();changed();save()};
 $id('ta').onscroll=sync;$id('ta').onkeydown=e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();document.execCommand('insertText',false,'    ')}};
 function changed(){stale=true;mark();$id('run').textContent='Run auto'}
-async function addFiles(list){let a=[];for(const f of list){const p=f.webkitRelativePath||f.path_||f.name;if(!f.name.endsWith('.java')||/external[\\/]samples|[\\/]build[\\/]|[\\/]test[\\/]/.test(p))continue;a.push({name:f.name,text:(await f.text()).replace(/\r\n?/g,'\n')})}if(!a.length){show('res');if(empty()){alert('No .java files found there. Pick your auto files, or the TeamCode folder.');return}$id('out').innerHTML='<div class="err"><b>No .java files found</b><p>Pick the files or the folder that holds your OpModes, usually TeamCode/src/main/java.</p></div>';return}if(st.files.every(f=>!f.text.trim()||EXAMPLES.some(x=>x.text===f.text)))st.files=[];for(const f of a){const i=st.files.findIndex(q=>q.name===f.name);if(i>=0)st.files[i]=f;else st.files.push(f)}const au=st.files.findIndex(f=>/@Autonomous/.test(strip(f.text)));st.cur=Math.max(0,au);st.op='';pasting=false;changed();drawFiles();save();if(ops().length)run();else{show('res');$id('out').innerHTML='<div class="err"><b>No auto found in these files</b><p>Add the file that has @Autonomous above its class.</p></div>'}}
+async function addFiles(list){let a=[];for(const f of list){const p=f.webkitRelativePath||f.path_||f.name;if(!f.name.endsWith('.java')||/external[\\/]samples|[\\/]build[\\/]|[\\/]test[\\/]/.test(p))continue;a.push({name:f.name,text:(await f.text()).replace(/\r\n?/g,'\n')})}if(!a.length){show('res');if(empty()){alert('No .java files found there. Pick your auto files, or the TeamCode folder.');return}$id('out').innerHTML='<div class="err"><b>No .java files found</b><p>Pick the files or the folder that holds your OpModes, usually TeamCode/src/main/java.</p></div>';return}if(st.files.every(f=>!f.text.trim()||EXAMPLES.some(x=>x.text===f.text))){st.files=[];st.won=plugged().length>0}for(const f of a){const i=st.files.findIndex(q=>q.name===f.name);if(i>=0)st.files[i]=f;else st.files.push(f)}const au=st.files.findIndex(f=>/@Autonomous/.test(strip(f.text)));st.cur=Math.max(0,au);st.op='';pasting=false;changed();drawFiles();save();if(ops().length)run();else{show('res');$id('out').innerHTML='<div class="err"><b>No auto found in these files</b><p>Add the file that has @Autonomous above its class.</p></div>'}}
 $id('addf').onclick=$id('more').onclick=()=>$id('fi').click();$id('addd').onclick=()=>$id('di').click();for(const i of['fi','di'])$id(i).onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
 const newFile=()=>{if(!empty()||!st.files.length)st.files.push({name:'NewFile'+(st.files.length+1)+'.java',text:''});st.cur=st.files.length-1;pasting=true;drawFiles();show('code');$id('ta').focus();save()};$id('paste').onclick=$id('newf').onclick=newFile;
 $id('over').onclick=()=>{if(!empty()&&!confirm('Remove all code from the simulator? Your own files are not touched.'))return;play(false);st.files=[];st.cur=0;st.op='';st.start=null;st.map={};res=null;pasting=false;t=0;drawFiles();inputs();results();marks();seek(0);show('res');save()};
 const EXD=['Shoots 4 balls, then parks','Drives with odometry only','Pedro Pathing 3'];
 $id('exs').innerHTML=EXAMPLES.map((e,i)=>`<button data-i="${i}"><b>${['Shoot and park','Leave and park','Lap up the red side'][i]}</b><span>${EXD[i]}</span></button>`).join('');
-$id('exs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=EXAMPLES[b.dataset.i];alli('red');st.start=null;st.files=[{...x}];st.cur=0;st.op=x.name.replace('.java','');changed();inputs();drawFiles();save();run()};
-addEventListener('dragover',e=>{e.preventDefault();$id('drop').style.display='grid'});addEventListener('dragleave',e=>{if(!e.relatedTarget)$id('drop').style.display='none'});
-addEventListener('drop',async e=>{e.preventDefault();$id('drop').style.display='none';const out=[],walk=async n=>{if(n.isFile){const f=await new Promise((a,b)=>n.file(a,b));f.path_=n.fullPath;out.push(f)}else{const r=n.createReader();for(;;){const q=await new Promise((a,b)=>r.readEntries(a,b));if(!q.length)break;for(const x of q)await walk(x)}}};const ns=[...e.dataTransfer.items].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);for(const n of ns)await walk(n);addFiles(out)});
+$id('exs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=EXAMPLES[b.dataset.i];alli('red');st.start=null;st.files=[{...x}];st.cur=0;st.op=x.name.replace('.java','');st.won=false;changed();inputs();drawFiles();save();run()};
+const isF=e=>[...e.dataTransfer.types].includes('Files');addEventListener('dragover',e=>{if(!isF(e))return;e.preventDefault();$id('drop').style.display='grid'});addEventListener('dragleave',e=>{if(!e.relatedTarget)$id('drop').style.display='none'});
+addEventListener('drop',async e=>{if(!isF(e))return;e.preventDefault();$id('drop').style.display='none';const out=[],walk=async n=>{if(n.isFile){const f=await new Promise((a,b)=>n.file(a,b));f.path_=n.fullPath;out.push(f)}else{const r=n.createReader();for(;;){const q=await new Promise((a,b)=>r.readEntries(a,b));if(!q.length)break;for(const x of q)await walk(x)}}};const ns=[...e.dataTransfer.items].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);for(const n of ns)await walk(n);addFiles(out)});
 
 /* running */
 async function run(){if(running)return;if(empty()){show('res');return}pasting=false;running=true;playing=false;$id('run').disabled=true;$id('run').textContent='Running';
   try{res=await runOpMode(st.files.map(f=>({...f})),st.op,cfg(),startP(),{alliance:st.al,presses:st.presses.split(/[\s,]+/).filter(Boolean)},p=>{$id('run').textContent='Running '+Math.round(p*100)+'%';return new Promise(r=>setTimeout(r))})}
   catch(e){console.error(e);res={error:{msg:'The simulator itself had a problem: '+e.message,when:'running'}}}
   running=false;stale=false;$id('run').disabled=false;$id('run').textContent='Run again';
-  if(res.sim){const s=res.sim,m=Object.values(s.motors),moved=s.trace.some(q=>Math.hypot(q[1]-s.trace[0][1],q[2]-s.trace[0][2])>.5||Math.abs(q[3]-s.trace[0][3])>.05);if(!moved&&!s.paths.length&&!res.error){const n=m.filter(q=>q.role.length===2).length;s.events.push({t:0,type:'warn',text:n?'The robot never moved. The code did not give the drive motors any power for long enough.':'The robot never moved, because no drive motors were recognised. Open Robot, then Motors, and pick them.'})}s.events.sort((a,b)=>a.t-b.t);
+  if(res.sim){const s=res.sim,m=Object.values(s.motors),moved=s.trace.some(q=>Math.hypot(q[1]-s.trace[0][1],q[2]-s.trace[0][2])>.5||Math.abs(q[3]-s.trace[0][3])>.05);if(!moved&&!s.paths.length&&!res.error){const n=m.filter(q=>q.role.length===2).length;s.events.push({t:0,type:'warn',text:n?'The robot never moved. The code did not give the drive motors any power for long enough.':'The robot never moved, because no drive motors were recognised. Set them up in the Wiring tab.'})}s.events.sort((a,b)=>a.t-b.t);
     if(s.startPose&&s.paths.length===0&&0)st.start=st.start;$id('seek').max=s.trace[s.trace.length-1][0].toFixed(2)}
-  show('res');results();motors();marks();seek(0);if(res.sim&&!(res.error&&res.error.t<=0))play(true)}
+  show('res');results();motors();wiring();marks();seek(0);if(res.sim&&!(res.error&&res.error.t<=0))play(true)}
 $id('run').onclick=run;
 function row(T){const a=res.sim.trace;let lo=0,hi=a.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(a[m][0]<=T)lo=m;else hi=m-1}return a[lo]}
 function pose(T){if(!res||!res.sim||stale&&t===0&&!playing){const p=startP();return[0,p.x,p.y,p.h,4,0]}const a=res.sim.trace,r=row(T),n=a[a.indexOf(r)+1];if(!n||n[0]-r[0]<1e-6)return r;const k=clamp((T-r[0])/(n[0]-r[0]),0,1);return[T,r[1]+(n[1]-r[1])*k,r[2]+(n[2]-r[2])*k,r[3]+(n[3]-r[3])*k,r[4],r[5]]}
 const BAD=['hit','wall','rule','warn','miss'];
 const evl=(a)=>'<ul class="evs">'+a.map(v=>`<li><button data-at="${Math.max(0,v.t)}" class="${BAD.includes(v.type)?'bad':v.type}"><time>${v.t<=0?'INIT':v.t.toFixed(1)+' s'}</time><span>${esc(v.text)}</span></button></li>`).join('')+'</ul>';
-function results(){const o=$id('out');let h='';const e=res&&res.error;if(e)h+=`<div class="err"><b>${e.when==='running'?`Your code crashed${e.t>0?' at '+e.t.toFixed(1)+' s':' during INIT'}`:'The code cannot run yet'}</b><p>${esc(e.msg)}</p>${e.line?`<button class="pill" id="goto">Show me line ${e.line}</button>`:''}</div>`;
+function results(){const o=$id('out');let h='';const e=res&&res.error;if(e)h+=`<div class="err"><b>${e.when==='running'?`Your code crashed${e.t>0?' at '+e.t.toFixed(1)+' s':' during INIT'}`:'The code cannot run yet'}</b><p>${esc(e.msg)}</p>${e.line?`<button class="pill" id="goto">Show me line ${e.line}</button>`:''}${/hardware device/.test(e.msg)?' <button class="gh" id="gow">Open Wiring</button>':''}</div>`;
   if(res&&res.sim){const s=res.score,y=(b,a,p)=>`<li class="${b?'y':''}"><i>${b?'✓':'–'}</i><span>${a}</span><b>${b?'+'+p:'0'}</b></li>`,ev=res.sim.events,bad=ev.filter(v=>BAD.includes(v.type)),ok=ev.filter(v=>!BAD.includes(v.type));
     h+=`<div class="big"><strong>${s.total}</strong><span>auto points (estimate)</span></div><ul class="chk">${y(s.leave,'Left the wall',3)}${y(s.park,'Parked in the LOADING ZONE',5)}${y(s.tips,s.tips>1?`Tipped the HIVE ${s.tips} times`:'Tipped the HIVE',s.tips*20)}</ul>${bad.length?'<h3>Check these</h3>'+evl(bad):''}${ok.length?'<h3>What happened</h3>'+evl(ok):''}`}
-  else if(!e)h='<p class="note" style="margin-bottom:22px">Press Run auto to see the result.</p>';o.innerHTML=h;if($id('goto'))$id('goto').onclick=()=>go(e.file,e.line)}
+  else if(!e)h='<p class="note" style="margin-bottom:22px">Press Run auto to see the result.</p>';o.innerHTML=h;if($id('gow'))$id('gow').onclick=()=>show('wire');if($id('goto'))$id('goto').onclick=()=>go(e.file,e.line)}
 $id('out').onclick=e=>{const b=e.target.closest('[data-at]');if(b){play(false);seek(+b.dataset.at)}};
 function go(f,l){const i=st.files.findIndex(q=>q.name===f);if(i<0)return;st.cur=i;show('code');drawFiles();hlLine=l;$id('ta').scrollTop=Math.max(0,l*20-160);sync()}
 function marks(){$id('marks').innerHTML=res&&res.sim?res.sim.events.filter(e=>e.t>0&&e.type!=='info').map(e=>`<i style="left:${e.t/+$id('seek').max*100}%;background:${BAD.includes(e.type)?'var(--reds)':e.type==='ball'?'#6b7280':'#ffd24a'}"></i>`).join(''):''}
@@ -1330,7 +1374,7 @@ let last=0;function play(b){if(b&&(!res||!res.sim)){run();return}if(b&&t>=+$id('
 function frame(n){if(!playing)return;t+=clamp((n-last)/1e3,0,.1)*+$id('speed').value;last=n;const m=+$id('seek').max;if(t>=m){t=m;play(false)}seek(t,1);if(playing)requestAnimationFrame(frame)}
 let telI=-2;function seek(T,soft){t=T;$id('seek').value=T;const p=pose(T),c=cfg();$id('nt').textContent=T.toFixed(1)+' s';$id('nx').textContent=p[1].toFixed(1)+', '+p[2].toFixed(1);$id('nh').textContent=(wrapA(p[3])*R2D).toFixed(0)+'°';$id('nb').textContent=p[4];
   if(res&&res.sim){const s=Object.create(res.sim);s.x=p[1];s.y=p[2];s.h=p[3];Object.defineProperty(s,'tips',{value:res.sim.tipLog.filter(q=>q[0]<=T).length});$id('np').textContent=s.score().total;const r=row(T);if(r[7]!==telI||!soft){telI=r[7];$id('tel').textContent=r[7]>=0?res.sim.tel[r[7]]:'No telemetry yet.'}for(const b of $id('out').querySelectorAll('[data-at]'))b.classList.toggle('future',+b.dataset.at>T+.01)}else{$id('np').textContent='0';$id('tel').textContent='No telemetry yet.'}
-  if(st.tab==='code')mark();draw()}
+  if(st.tab==='code')mark();if(st.tab==='wire')live();draw()}
 $id('play').onclick=()=>play(!playing);$id('seek').oninput=e=>{play(false);seek(+e.target.value)};
 addEventListener('keydown',e=>{if(/^(TEXTAREA|INPUT|SELECT|BUTTON)$/.test(e.target.tagName))return;if(e.key===' '){e.preventDefault();play(!playing)}if(e.key==='ArrowRight'||e.key==='ArrowLeft'){play(false);seek(clamp(t+(e.key==='ArrowRight'?.1:-.1),0,+$id('seek').max))}});
 
@@ -1367,7 +1411,9 @@ function draw(){if(!W)return;const s=res&&res.sim&&!stale?res.sim:null,p=pose(t)
     for(const e of s.events)if((e.type==='hit'||e.type==='rule')&&e.x&&e.t<=t){ctx.beginPath();ctx.arc(X(e.x),Y(e.y),2*U,0,7);ctx.strokeStyle='#ffb020';ctx.lineWidth=.5*U;ctx.stroke()}}
   // robot
   ctx.save();ctx.translate(X(p[1]),Y(p[2]));ctx.rotate(-p[3]);const F=c.front*U,B=c.back*U,L=c.left*U,Rr=c.right*U,col=st.al==='red'?RED:BLU;ctx.beginPath();ctx.roundRect(-B,-L,F+B,L+Rr,.8*U);ctx.fillStyle=c.pic&&pic.complete?'rgba(10,10,12,.78)':'#2b2b33';ctx.fill();
-  if(c.pic&&pic.complete&&pic.naturalWidth){ctx.save();ctx.rotate(Math.PI/2);ctx.drawImage(pic,-L,-F,L+Rr,F+B);ctx.restore()}ctx.strokeStyle=col;ctx.lineWidth=.55*U;ctx.stroke();ctx.beginPath();ctx.moveTo(F+2.6*U,0);ctx.lineTo(F+.7*U,-1.6*U);ctx.lineTo(F+.7*U,1.6*U);ctx.closePath();ctx.fillStyle='#fff';ctx.fill();ctx.restore();
+  if(c.pic&&pic.complete&&pic.naturalWidth){ctx.save();ctx.rotate(Math.PI/2);ctx.drawImage(pic,-L,-F,L+Rr,F+B);ctx.restore()}ctx.strokeStyle=col;ctx.lineWidth=.55*U;ctx.stroke();if(s&&!stale&&t>0){const q=row(t),lit=(p,x,y,w,h)=>{if(Math.abs(p)<.04)return;ctx.globalAlpha=.45+.55*Math.min(1,Math.abs(p));ctx.fillStyle=p>0?'#22c55e':'#f59e0b';ctx.beginPath();ctx.roundRect((x-w/2)*U,(-y-h/2)*U,w*U,h*U,Math.min(w,h)*U*.35);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=.12*U;ctx.stroke();ctx.globalAlpha=1};
+    [[8,1,1],[9,1,-1],[10,-1,1],[11,-1,-1]].forEach(([i,a,b])=>lit(q[i],a*c.wx,b*c.wy,4.1,1.5));const m=res.sim.motors,pw=ro=>Object.keys(m).reduce((v,k)=>m[k].role===ro&&Math.abs(q[12]['m'+k]||0)>Math.abs(v)?q[12]['m'+k]:v,0);if(c.pic){lit(pw('feed'),-.9,4.45-1.2,2,2);lit(pw('shoot'),-.1,2.1-1.2,2,2)}}
+  ctx.beginPath();ctx.moveTo(F+2.6*U,0);ctx.lineTo(F+.7*U,-1.6*U);ctx.lineTo(F+.7*U,1.6*U);ctx.closePath();ctx.fillStyle='#fff';ctx.fill();ctx.restore();
   if(hover&&!drag){const a=hover[0]>110?'right':'left';txt(`${hover[0].toFixed(1)}, ${hover[1].toFixed(1)}`,hover[0]+(a==='left'?2.5:-2.5),Math.min(140,hover[1]+3),'rgba(255,255,255,.85)',2.4,a)}}
 function size(){const r=$id('field').clientWidth;if(!r)return;W=r;U=r/144;$id('field').width=$id('field').height=r*devicePixelRatio;draw()}new ResizeObserver(size).observe($id('field'));
 const at=e=>{const r=$id('field').getBoundingClientRect();return[(e.clientX-r.left)/U,144-(e.clientY-r.top)/U]};
@@ -1383,9 +1429,47 @@ const CF=[['vf','Top speed forward (in/s)'],['vs','Top speed sideways (in/s)'],[
 function robotTab(){const c=cfg(),fld=([k,n,ty])=>`<label>${n}${ty==='flip'?`<select data-k="${k}"><option value="">Upright</option><option value="1"${c[k]?' selected':''}>Upside down</option></select>`:`<input data-k="${k}" type="${ty||'number'}" step="any" value="${esc(c[k])}">`}</label>`;$id('cfg').innerHTML=`<label>Robot<select id="rb">${Object.entries(ROBOTS).map(([k,v])=>`<option value="${k}"${k===st.robot?' selected':''}>${v.name}</option>`).join('')}</select></label>`+CF.slice(0,2).map(fld).join('');$id('cfg2').innerHTML=CF.slice(2).map(fld).join('')+`<label>Buttons pressed in INIT<input type="text" id="pr" placeholder="dpad_up, a" value="${esc(st.presses)}"></label>`;
   $id('rb').onchange=e=>{st.robot=e.target.value;st.cfg={};st.start=null;robotTab();inputs();changed();seek(0);save()};$id('pr').onchange=e=>{st.presses=e.target.value;changed();save()};
   for(const i of $id('p-bot').querySelectorAll('[data-k]'))i.onchange=()=>{const k=i.dataset.k;if(k==='turret')st.cfg[k]=i.value.trim();else if(k==='camFlip')st.cfg[k]=!!i.value;else{const v=+i.value;if(!(v>0)){i.value=cfg()[k];return}st.cfg[k]=v}changed();inputs();draw();save()}}
+/* wiring tab */
+const PARTS=[['fl','m','fl','Front left wheel','frontLeft'],['fr','m','fr','Front right wheel','frontRight'],['bl','m','bl','Back left wheel','backLeft'],['br','m','br','Back right wheel','backRight'],['in','m','feed','Intake','intake'],['sh','m','shoot','Shooter','shooter'],['ga','s','gate','Gate servo','gate']].map(([id,type,role,label,name])=>({id,type,role,label,name,port:''}));
+const HUBS=[['C','Control Hub'],['E','Expansion Hub']],PORTS=[...'CE'].flatMap(h=>[0,1,2,3].map(i=>h+'M'+i).concat([0,1,2,3,4,5].map(i=>h+'S'+i)));
+let sel=null,need=null,needKey='';
+function parts(){return st.wire||(st.wire=PARTS.map(p=>({...p})))}function plugged(){return st.wire?st.wire.filter(p=>p.port):[]}
+const pt=id=>parts().find(p=>p.id===id),ty=port=>port[1]==='M'?'m':'s';
+const WN={fl:'front left wheel',fr:'front right wheel',bl:'back left wheel',br:'back right wheel'};
+function issue(p){const n=p.name;if(!n.trim())return'Give it a name.';if(plugged().some(q=>q!==p&&q.type===p.type&&q.name===n))return'Another '+(p.type==='m'?'motor':'servo')+' has this name too.';if(need){const q=need.find(q=>q.n===n&&q.type===p.type);if(!q)return need.length?'Your code does not use this name.':'';if(WN[q.role]&&q.role!==p.role)return'Your code uses this as the '+WN[q.role]+'.'}return''}
+function wired(){if(plugged().length)st.won=true;changed();save();wiring()}
+function plug(id,port){const p=pt(id);if(!p||p.type!==ty(port))return;const o=parts().find(q=>q.port===port);if(o&&o!==p)o.port=p.port;p.port=port;sel=null;wired();const i=$id('hubs').querySelector(`[data-n="${id}"]`);if(i&&!p.name)i.focus()}
+function wiring(){const L=parts();if(!sel||!pt(sel))sel=(L.find(p=>!p.port)||{}).id||null;const c=sel&&pt(sel),on=plugged().length;
+  $id('wsw').style.display=on?'':'none';$id('won').checked=st.won;$id('wclr').style.display=on?'':'none';
+  $id('whint').textContent=c?`${c.port?'Move':'Plug in'}: ${c.label}. Now click a ${c.type==='m'?'motor':'servo'} port.`:'Everything is plugged in.';
+  $id('tray').innerHTML=L.filter(p=>!p.port).map(p=>`<button draggable="true" data-p="${p.id}" aria-pressed="${p.id===sel}">${p.label}</button>`).join('')+'<button class="add" data-add="m">+ Motor</button><button class="add" data-add="s">+ Servo</button>';
+  const cell=k=>{const p=L.find(q=>q.port===k),can=c&&c.type===ty(k)&&p!==c?' can':'';if(!p)return`<div class="port${can}" data-k="${k}"><i>${k[2]}</i><button class="slot" aria-label="${k[1]==='M'?'Motor':'Servo'} port ${k[2]}, empty">${can?'Plug in':'Empty'}</button></div>`;
+    return`<div class="port full" data-k="${k}"><i>${k[2]}</i><div class="bd"><div class="tp"><button class="mv" draggable="true" data-p="${p.id}" aria-pressed="${p.id===sel}" title="Click to move">${p.label}</button><em data-l="${p.id}"></em></div>${p.x?`<select data-r="${p.id}" aria-label="What it does">${(p.type==='m'?Object.entries(ROLE):[['gate','Gate or kicker'],['feed','Intake or feeder (spins)'],['other','Something else']]).map(([v,n])=>`<option value="${v}"${v===p.role?' selected':''}>${n}</option>`).join('')}</select>`:''}<input type="text" data-n="${p.id}" value="${esc(p.name)}" list="wn${p.type}" placeholder="Name in your code" aria-label="Name of ${p.label}" spellcheck="false" autocapitalize="off" autocomplete="off"><small data-w="${p.id}"></small></div><button class="x" data-u="${p.id}" aria-label="Unplug ${p.label}">&times;</button></div>`};
+  $id('hubs').innerHTML=HUBS.map(([h,n])=>`<div class="hub"><h3>${n}</h3><h4>Motors</h4><div class="ports">${[0,1,2,3].map(i=>cell(h+'M'+i)).join('')}</div><h4>Servos</h4><div class="ports sv">${[0,1,2,3,4,5].map(i=>cell(h+'S'+i)).join('')}</div></div>`).join('');notes();live()}
+function notes(){for(const e of $id('hubs').querySelectorAll('[data-w]'))e.textContent=issue(pt(e.dataset.w));const on=plugged();for(const y of'ms')$id('wn'+y).innerHTML=(need||[]).filter(q=>q.type===y&&!on.some(p=>p.type===y&&p.name===q.n)).map(q=>`<option value="${esc(q.n)}">`).join('');
+  $id('wneed').innerHTML=need&&need.length&&on.length?'<b>Names in your code</b><div class="need">'+need.map(q=>{const y=on.some(p=>p.type===q.type&&p.name===q.n);return`<span class="${y?'y':'n'}">${y?'✓':'✗'} ${esc(q.n)}${y?'':' is not wired'}</span>`}).join('')+'</div>':''}
+function live(){const q=res&&res.sim&&!stale&&res.sim.trace.length?row(t):null;for(const e of $id('hubs').querySelectorAll('[data-l]')){const p=pt(e.dataset.l);let v=0,x='';if(q){if(p.type==='m'){const i=['fl','fr','bl','br'].indexOf(p.role);v=i>=0?q[8+i]:q[12]['m'+p.name]||0;x=Math.abs(v)<.01?'off':Math.round(v*100)+'%'}else{const u=q[12]['s'+p.name];x=u==null?'':u.toFixed(2);v=0}}e.textContent=x;e.className=v>.01?'f':v<-.01?'b':''}}
+// a half-second run without wiring shows which names the code asks for
+async function scan(){if(empty())return need=null;const key=st.op+'|'+st.files.map(f=>f.text).join('|');if(key===needKey&&need)return need;let q=null;try{q=await runOpMode(st.files.map(f=>({...f})),st.op,{...cfg(),wires:undefined},startP(),{alliance:st.al,secs:.5,presses:[]})}catch(e){}
+  needKey=key;need=null;if(q&&q.sim){need=Object.values(q.sim.motors).map(m=>({n:m.n,type:'m',role:m.role})).concat(Object.values(q.sim.servos).map(m=>({n:m.n,type:'s',role:m.role,cr:m.cr})));if(q.sim.pedro)for(const[k,n]of Object.entries(q.sim.pedro)){const o=need.find(x=>x.n===n&&x.type==='m');if(o)o.role=k;else need.push({n,type:'m',role:k})}}
+  if(st.tab==='wire')notes();return need}
+$id('wfill').onclick=async()=>{if(empty()){$id('whint').textContent='Add your code first, in the Code tab.';return}const n=await scan();if(!n||!n.length){$id('whint').textContent=n?'This code asks for no motors or servos by name.':'Your code has an error. Press Run auto to see it.';return}
+  if(plugged().length&&!confirm('Replace the wiring with the names from your code?'))return;st.wire=PARTS.map(p=>({...p}));const free=(p,a)=>{p.port=a.find(k=>ty(k)===p.type&&!st.wire.some(q=>q.port===k))||''},HOME={fl:'CM0',fr:'CM1',bl:'CM2',br:'CM3',in:'EM0',sh:'EM1',ga:'CS0'},ex=[];
+  for(const q of n){const p=st.wire.find(p=>!p.port&&p.type===q.type&&p.role===q.role);if(p){p.name=q.n;p.port=HOME[p.id]}else ex.push(q)}
+  for(const q of ex){const p=extra(q.type);p.name=q.n;p.role=q.role;free(p,q.type==='m'?[...PORTS.slice(10),...PORTS]:PORTS)}sel=null;wired()};
+function extra(type){let i=1;while(pt('x'+i))i++;const p={id:'x'+i,x:1,type,role:'other',label:type==='m'?'Extra motor':'Extra servo',name:'',port:''};parts().push(p);return p}
+$id('wclr').onclick=()=>{if(!confirm('Unplug everything?'))return;st.wire=null;st.won=false;sel=null;changed();save();wiring()};
+$id('won').onchange=e=>{st.won=e.target.checked;changed();save()};
+$id('tray').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.add?extra(b.dataset.add).id:b.dataset.p;wiring()};
+$id('hubs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.u){const p=pt(b.dataset.u);p.port='';if(p.x)st.wire=st.wire.filter(q=>q!==p);sel=null;if(!plugged().length)st.won=false;return wired()}const k=b.closest('.port').dataset.k,c=sel&&pt(sel);if(b.dataset.p&&!(c&&c.port&&c.id!==b.dataset.p&&c.type===ty(k))){sel=sel===b.dataset.p?null:b.dataset.p;return wiring()}if(!c)$id('whint').textContent='Pick a part first.';else if(c.type!==ty(k))$id('whint').textContent=`${c.label} needs a ${c.type==='m'?'motor':'servo'} port.`;else plug(c.id,k)};
+$id('hubs').oninput=e=>{const d=e.target.dataset;if(d.n){pt(d.n).name=e.target.value;st.won=true;$id('won').checked=true;changed();save();notes()}};
+$id('hubs').onchange=e=>{const d=e.target.dataset;if(d.r){pt(d.r).role=e.target.value;changed();save();notes()}};
+$id('p-wire').addEventListener('dragstart',e=>{const b=e.target.closest('[data-p]');if(!b)return;e.dataTransfer.setData('text/part',b.dataset.p);e.dataTransfer.effectAllowed='move'});
+$id('hubs').ondragover=e=>{const p=e.target.closest('.port');for(const q of $id('hubs').querySelectorAll('.over'))q.classList.remove('over');if(p&&!isF(e)){e.preventDefault();p.classList.add('over')}};
+$id('hubs').ondrop=e=>{const p=e.target.closest('.port'),id=e.dataTransfer.getData('text/part');if(!p||!id)return;e.preventDefault();const c=pt(id);if(c.type!==ty(p.dataset.k)){wiring();$id('whint').textContent=`${c.label} needs a ${c.type==='m'?'motor':'servo'} port.`}else plug(id,p.dataset.k)};
 const ROLE={fl:'Front left wheel',fr:'Front right wheel',bl:'Back left wheel',br:'Back right wheel',shoot:'Shooter',feed:'Intake or feeder',other:'Something else'};
-function motors(){const m=res&&res.sim?Object.values(res.sim.motors):[];if(!res||!res.sim)return;$id('mnote').textContent=m.length?'Guessed from the names in your code. Change any that are wrong, then run again.':'This auto uses no motors directly (Pedro drives the wheels).';$id('mot').innerHTML=m.map(q=>`<label>${esc(q.n)}<select data-m="${esc(q.n)}">${Object.entries(ROLE).map(([k,n])=>`<option value="${k}"${k===q.role?' selected':''}>${n}</option>`).join('')}</select></label>`).join('');for(const s of $id('mot').querySelectorAll('select'))s.onchange=()=>{st.map[s.dataset.m]=s.value;changed();save()}}
-function show(n){if(n==='go')n='res';st.tab=n;const first=empty()&&!pasting&&n!=='bot';document.body.classList.toggle('first',first);$id('p-go').hidden=!first;$id('tabs').hidden=first;$id('tabs').style.display=first?'none':'';$id('run').style.display=first?'none':'';for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.t===n);for(const k of['code','res','bot'])$id('p-'+k).hidden=first||k!==n;if(n==='code')mark();save()}
+function motors(){const m=res&&res.sim?Object.values(res.sim.motors):[];if(!res||!res.sim)return;if(cfg().wires){$id('mnote').textContent='Set in the Wiring tab.';$id('mot').innerHTML='';return}$id('mnote').textContent=m.length?'Guessed from the names in your code. Change any that are wrong, then run again.':'This auto uses no motors directly (Pedro drives the wheels).';$id('mot').innerHTML=m.map(q=>`<label>${esc(q.n)}<select data-m="${esc(q.n)}">${Object.entries(ROLE).map(([k,n])=>`<option value="${k}"${k===q.role?' selected':''}>${n}</option>`).join('')}</select></label>`).join('');for(const s of $id('mot').querySelectorAll('select'))s.onchange=()=>{st.map[s.dataset.m]=s.value;changed();save()}}
+function show(n){if(n==='go')n='res';st.tab=n;const first=empty()&&!pasting&&n!=='bot';document.body.classList.toggle('first',first);$id('p-go').hidden=!first;$id('tabs').hidden=first;$id('tabs').style.display=first?'none':'';$id('run').style.display=first?'none':'';for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.t===n);for(const k of['code','res','wire','bot'])$id('p-'+k).hidden=first||k!==n;if(n==='code')mark();if(n==='wire'){wiring();scan()}save()}
 document.querySelector('.tabs').onclick=e=>{if(e.target.dataset.t)show(e.target.dataset.t)};
 function alli(a){st.al=a;for(const k of['red','blue'])$id(k).setAttribute('aria-pressed',k===a)}for(const k of['red','blue'])$id(k).onclick=()=>{alli(k);st.start=null;stale=true;t=0;play(false);inputs();seek(0);changed();save()};
 $id('op').onchange=e=>{st.op=e.target.value;changed();save()};

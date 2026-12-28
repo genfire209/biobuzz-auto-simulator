@@ -12,13 +12,17 @@ Open `index.html` in a browser. It is one file and works offline.
 
 Your code stays in your browser. Nothing is uploaded.
 
+## Wiring
+
+In the Wiring tab, plug the motors and servos into the Control Hub and Expansion Hub and name them, or press **Fill in from my code**. The code then only finds what is wired, like on the real robot: a wrong name stops it in INIT, and swapped wheels drive wrong. Leave it empty and every name works.
+
 ## What works
 
 Plain FTC SDK OpModes, goBILDA Pinpoint, Pedro Pathing 2, and Pedro Pathing 3 with Ivy. Road Runner, FTCLib and NextFTC are not supported.
 
 ## Sizes
 
-The field is drawn from the official field CAD (am-5850) and the robot from the team CAD. `node test/scale.js` checks every size.
+The field is drawn from the official field CAD (am-5850) and the robot from the team CAD. `node test/scale.js` checks every size, and `node test/wiring.js` checks the wiring.
 
 ## What is estimated
 

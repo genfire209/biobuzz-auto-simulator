@@ -57,6 +57,7 @@ class Sim {
   get t() { return this.t0 === null ? this.now - 1e3 : this.now - this.t0; }
   get tt() { return this.t0 === null ? -0.001 : this.now - this.t0; }
   ev(type, text, extra) { this.events.push(Object.assign({ t: this.tt, type, text, line: this.l }, extra)); }
+  ev0(type, text) { this.events.push({ t: -0.001, type, text, line: 0 }); }
   once(key, type, text) { if (!this.warned.has(key)) { this.warned.add(key); this.ev(type, text); } }
   guard() { if (++this.ops > 3e6) { this.ops = 0; throw new Error('This loop ran 3 million times without any time passing. It looks endless.'); } }
 
@@ -127,7 +128,8 @@ class Sim {
     const c = this.c, M = this.motors, off = this.off; let tf = 0, tl = 0, tw = 0, tau = 0.1;
     const W = { fl: 0, fr: 0, bl: 0, br: 0 }; let coast = false; const maxW = c.vf / (c.wx + c.wy);
     for (const k in M) { const m = M[k]; m.eff = off ? 0 : m.out(); if (m.role in W) { W[m.role] = Math.abs(m.eff) < 0.04 ? 0 : m.eff; if (m.zpb === 'FLOAT') coast = true; } }
-    if (this.cmd && !off) { const q = this.cmd; tf = q.f; tl = q.l; tw = q.w; tau = 0.05; }
+    const swapped = this.cmd && !off && this.perm; if (swapped) { const q = this.cmdWheels(); for (const k in q) if (this.perm[k] in W) W[this.perm[k]] = q[k]; }
+    if (this.cmd && !off && !swapped) { const q = this.cmd; tf = q.f; tl = q.l; tw = q.w; tau = 0.05; }
     else { tf = (W.fl + W.fr + W.bl + W.br) / 4 * c.vf; tl = -(W.fl - W.fr - W.bl + W.br) / 4 * c.vs; tw = -(W.fl - W.fr + W.bl - W.br) / 4 * maxW; if (!tf && !tl && !tw && coast) tau = 0.4; }
     // motors cannot speed the robot up or slow it down faster than the wheels grip
     const k = 1 - Math.exp(-dt / tau), lim = (v, t, a) => v + clamp((t - v) * k, -a * dt, a * dt);
@@ -153,6 +155,8 @@ class Sim {
     }
     if (this.now - this.lastRec >= 0.02) this.rec();
   }
+  // the wheel powers behind a Pedro drive command
+  cmdWheels() { const c = this.c, F = this.cmd.f / c.vf, L = this.cmd.l / c.vs, T = this.cmd.w * (c.wx + c.wy) / c.vf; return { fl: F - L - T, fr: F + L + T, bl: F + L - T, br: F - L + T }; }
   play(dt, feed, gateOpen) {
     const c = this.c, r = FIELD.ballR; this.pickT -= dt; this.flowerT -= dt; this.outT -= dt;
     const inn = feed > 0.1;
@@ -179,7 +183,12 @@ class Sim {
     if (why) this.ev('miss', 'Shot misses: ' + why, { x: this.x, y: this.y });
     else { H.w += 1; this.ev('shot', `Shot into the ${side}-side CELL (${this.held} left)`); if (H.w >= 8 - 1e-6) { H.up *= -1; H.w = 0; this.tips++; this.tipLog.push([this.t, a, H.up]); this.ev('tip', `HIVE TIP ${this.tips} (+20)`); } }
   }
-  rec() { this.lastRec = this.now; const g = n => { for (const k in this.motors) if (this.motors[k].role === n) return this.motors[k].eff || 0; return 0; }; this.trace.push([this.tt, this.x, this.y, this.h, this.held, this.fly, this.l, this.telNow, g('fl'), g('fr'), g('bl'), g('br')]); }
+  rec() {
+    this.lastRec = this.now; const W = { fl: 0, fr: 0, bl: 0, br: 0 }, P = {}; for (const k in this.motors) { const m = this.motors[k], e = m.eff || 0; if (m.role in W) W[m.role] = e; if (Math.abs(e) > 0.01) P['m' + k] = e; }
+    if (this.cmd && !this.off) { const q = this.cmdWheels(); for (const k in q) W[this.perm ? this.perm[k] : k] = q[k]; }
+    let gate = 0; for (const k in this.servos) { const v = this.servos[k]; P['s' + k] = v.cr ? v.power : v.pos; if (v.role === 'gate' && v.pos !== null && this.gate0[k] !== undefined && Math.abs(v.pos - this.gate0[k]) >= 0.04) gate = 1; }
+    this.trace.push([this.tt, this.x, this.y, this.h, this.held, this.fly, this.l, this.telNow, W.fl, W.fr, W.bl, W.br, P, gate]);
+  }
   score() { const leave = !this.onWall(), park = this.inZone(this.o.alliance); return { leave, park, tips: this.tips, total: (leave ? 3 : 0) + (park ? 5 : 0) + 20 * this.tips }; }
 }
 if (typeof module !== 'undefined') module.exports = { Sim, FIELD, ROBOTS, StopSignal, wrapA, clamp };
