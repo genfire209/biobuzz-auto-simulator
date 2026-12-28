@@ -103,7 +103,7 @@ h3{font-size:17px;letter-spacing:-.02em;margin:0 0 4px}details{border-top:1px so
     </div>
     <div class="pane scroll" id="p-bot">
       <h3>Start position</h3>
-      <p class="note">Drag the robot on the field. If your code sets a start pose, that one is used.</p>
+      <p class="note">Drag the robot on the field. It snaps to the nearest spot the rules allow (green). If your code sets a start pose, that one is used, and it must be allowed too.</p>
       <div class="start" style="margin:12px 0 28px"><label>X <input type="number" id="sx" step="0.5"></label><label>Y <input type="number" id="sy" step="0.5"></label><label>Heading <input type="number" id="sh" step="15"></label><button class="gh" id="sreset">Reset</button></div>
       <h3>Your robot</h3><p class="note">Measure your real top speed for the most accurate run.</p><div class="grid" id="cfg"></div>
       <details id="motd"><summary>Motors</summary><p class="note" id="mnote">Run your auto once to see its motors here.</p><div class="grid" id="mot"></div></details>
@@ -729,6 +729,29 @@ const wrapA = a => { a = (a + Math.PI) % (2 * Math.PI); if (a < 0) a += 2 * Math
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 class StopSignal extends Error { constructor() { super('stopped'); this.$stop = true; } }
 
+// the closest legal start to a pose, keeping its heading; rounded to 0.1 in along the wall
+function legalStart(cfg, p, alliance) {
+  const s = new Sim(cfg, p, { alliance }); s.x = p.x; s.y = p.y; if (!s.startIssues(0.02).length) return { ...p };
+  s.x = s.y = 0; const b = s.box(), lo = v => Math.ceil((W0 - v) * 100) / 100, hi = v => Math.floor((W1 - v) * 100) / 100, r1 = v => Math.round(v * 10) / 10; let best = null;
+  const walls = [['y', lo(b.y0)], ['y', hi(b.y1)], alliance === 'red' ? ['x', lo(b.x0)] : ['x', hi(b.x1)]];
+  const far = ([ax, w]) => Math.abs((ax === 'y' ? p.y : p.x) - w); walls.sort((m, n) => far(m) - far(n));
+  for (const [ax, w] of walls) for (let k = 0; k <= 1440; k++) {
+    if (best && Math.hypot(far([ax, w]), k / 10 - 0.1) > best.d) break;
+    let found = false; for (const q of k ? [-k, k] : [0]) { const u = r1(ax === 'y' ? p.x : p.y) + q / 10; if (u < 0 || u > 144) continue; s.x = ax === 'y' ? u : w; s.y = ax === 'y' ? w : u; if (s.startIssues(0.02).length) continue; found = true; const d = Math.hypot(s.x - p.x, s.y - p.y); if (!best || d < best.d - 1e-9) best = { x: +s.x.toFixed(2), y: +s.y.toFixed(2), h: p.h, d }; }
+    if (found) break;
+  }
+  return best ? { x: best.x, y: best.y, h: best.h } : null;
+}
+// where the robot may stand at the start with this heading: one rectangle per stretch of wall
+function startAreas(cfg, h, alliance) {
+  const s = new Sim(cfg, { x: 40, y: 40, h }, { alliance }), out = []; s.x = s.y = 0; const b = s.box();
+  for (const [ax, w] of [['y', W0 - b.y0], ['y', W1 - b.y1], alliance === 'red' ? ['x', W0 - b.x0] : ['x', W1 - b.x1]]) {
+    let a = null, z = 0; const end = () => { if (a !== null) out.push(ax === 'y' ? { x0: a + b.x0, x1: z + b.x1, y0: w + b.y0, y1: w + b.y1 } : { x0: w + b.x0, x1: w + b.x1, y0: a + b.y0, y1: z + b.y1 }); a = null; };
+    for (let u = 0; u <= 144; u += 0.25) { s.x = ax === 'y' ? u : w; s.y = ax === 'y' ? w : u; if (s.startIssues(0.02).length) end(); else { if (a === null) a = u; z = u; } } end();
+  }
+  return out;
+}
+
 class Sim {
   constructor(cfg, start, opts) {
     this.c = cfg; this.o = Object.assign({ alliance: 'red', secs: 30, presses: [], preload: 4 }, opts);
@@ -772,14 +795,14 @@ class Sim {
   toLocal(px, py) { const c = Math.cos(this.h), s = Math.sin(this.h), dx = px - this.x, dy = py - this.y; return [dx * c + dy * s, -dx * s + dy * c]; }
   corners() { const c = this.c; return [this.toField(c.front, c.left), this.toField(c.front, -c.right), this.toField(-c.back, -c.right), this.toField(-c.back, c.left)]; }
   box() { const p = this.corners(), xs = p.map(q => q[0]), ys = p.map(q => q[1]); return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }; }
-  overlap(r) { // push-out vector if the robot overlaps r, a rectangle or a convex outline (p)
+  overlap(r, pad = 0) { // push-out vector if the robot overlaps r, a rectangle or a convex outline (p)
     const P = this.corners(), c = Math.cos(this.h), s = Math.sin(this.h), R = r.p || [[r.x0, r.y0], [r.x1, r.y0], [r.x1, r.y1], [r.x0, r.y1]]; let best = null;
     const axes = [[c, s], [-s, c]]; for (let i = 0; i < R.length; i++) { const a = R[i], b = R[(i + 1) % R.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); axes.push([-(b[1] - a[1]) / L, (b[0] - a[0]) / L]); }
     for (const [ax, ay] of axes) {
       let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;
       for (const p of P) { const d = p[0] * ax + p[1] * ay; a0 = Math.min(a0, d); a1 = Math.max(a1, d); }
       for (const p of R) { const d = p[0] * ax + p[1] * ay; b0 = Math.min(b0, d); b1 = Math.max(b1, d); }
-      const u = b1 - a0, v = a1 - b0; if (u <= 1e-6 || v <= 1e-6) return null; const m = u < v ? u : -v;
+      const u = b1 - a0, v = a1 - b0; if (u <= 1e-6 - pad || v <= 1e-6 - pad) return null; const m = u < v ? u : -v;
       if (!best || Math.abs(m) < Math.abs(best[2])) best = [ax * m, ay * m, m];
     }
     return best;
@@ -804,14 +827,24 @@ class Sim {
       if (!any) break;
     }
   }
-  checkStart() {
-    const b = this.box(), a = this.o.alliance, bad = [];
-    if (!this.onWall()) bad.push('it is not touching a wall (G304 C)');
-    if (a === 'red' ? b.x1 > 72.01 : b.x0 < 71.99) bad.push(`it is not fully on the ${a} side (G304 A)`);
+  // the start rules (manual TU15, G304 and R102): what is wrong with the robot standing here
+  startIssues(tol = 0.25) {
+    const b = this.box(), a = this.o.alliance, bad = [], out = b.x0 < W0 - tol || b.y0 < W0 - tol || b.x1 > W1 + tol || b.y1 > W1 + tol;
+    if (out) bad.push('part of the robot is outside the field (G304 A)');
+    if (a === 'red' ? b.x1 > 72 + Math.min(tol, 0.05) : b.x0 < 72 - Math.min(tol, 0.05)) bad.push(`it is not fully on the ${a} side (G304 A)`);
+    if (!out && !(b.x0 < W0 + tol || b.y0 < W0 + tol || b.x1 > W1 - tol || b.y1 > W1 - tol)) bad.push('it is not touching a field wall (G304 C)');
+    if (!bad.length && this.solids.some(q => q.t === 'flower' && this.overlap(q, 0.02))) bad.push('it is touching a FLOWER (G304 D)');
+    if (!bad.length && this.solids.some(q => q.t !== 'flower' && this.overlap(q))) bad.push('it is inside the HIVE frame');
     if (this.inZone('red') || this.inZone('blue')) bad.push('it is in a LOADING ZONE (G304 E)');
-    if (this.c.front + this.c.back > 18.01 || this.c.left + this.c.right > 18.01) bad.push('it is bigger than 18 x 18 in (R102)');
-    if (bad.length) this.ev('rule', 'Start position is not legal: ' + bad.join('; '));
+    return bad;
+  }
+  checkStart() {
+    const c = this.c, now = { x: this.x, y: this.y, h: this.h }; if (this.codePose) Object.assign(this, { x: this.codePose.x, y: this.codePose.y, h: this.codePose.h });
+    const bad = this.startIssues(), at = { x: this.x, y: this.y, h: this.h }; let other = false; if (bad.length) { const a = this.o.alliance; this.o.alliance = a === 'red' ? 'blue' : 'red'; other = !this.startIssues().length; this.o.alliance = a; } Object.assign(this, now);
+    if (c.front + c.back > 18.01 || c.left + c.right > 18.01) bad.push('the robot is bigger than 18 x 18 in (R102)');
     if (this.movedInInit) this.ev('rule', 'The robot moved before START (G304 H)');
+    if (!bad.length) return; if (!this.o.strict) { this.ev('rule', 'Start position is not legal: ' + bad.join('; ')); return; }
+    const e = new StopSignal(); e.$start = { bad, at, other, fix: legalStart(c, at, this.o.alliance), line: this.codePose && this.codePose.line }; throw e;
   }
 
   /* physics */
@@ -1201,7 +1234,7 @@ function pedro($, S, { call, stub, quiet, List, En, jx, Odo }) {
   class Follower {
     constructor() { this.odo = new Odo(); this.p = new Pose(); this.m = 'idle'; this.pw = 1; this.busy = false; this.holdDef = true; this.posed = false; this.sameAsField = false; const v = () => true; this.holdEnd = { set: b => { this.holdDef = b; }, get: () => this.holdDef }; void v; }
     // the pose the code sets is where the robot stands on the field
-    setPose(q) { if ($.t0 === null || !this.posed) { if (!this.posed || $.t0 === null) { const d = Math.hypot(q._x - $.x, q._y - $.y); if ($.t0 === null) { $.x = q._x; $.y = q._y; $.h = q._h; $.vf = $.vl = $.w = 0; $.resolve(true); if (Math.hypot(q._x - $.x, q._y - $.y) > 0.3) $.ev('rule', `The start pose in the code (${q._x.toFixed(1)}, ${q._y.toFixed(1)}) puts part of the robot in a wall or a field element. The simulator moved it to (${$.x.toFixed(1)}, ${$.y.toFixed(1)}).`); else if (d > 1) $.ev('info', `Start position taken from your code: (${q._x.toFixed(1)}, ${q._y.toFixed(1)}, ${(q._h / D2R).toFixed(0)} deg)`); } } } this.posed = true; this.odo.set(q._x, q._y, q._h); this.p = q; } setStartingPose(q) { this.setPose(q); } setX(v) { this.setPose(this.p.withX(v)); } setY(v) { this.setPose(this.p.withY(v)); } setHeading(v) { this.setPose(this.p.withHeading(v)); } setCurrentPoseWithOffset(q) { this.setPose(q); }
+    setPose(q) { if ($.t0 === null || !this.posed) { if (!this.posed || $.t0 === null) { const d = Math.hypot(q._x - $.x, q._y - $.y); if ($.t0 === null) { $.codePose = { x: q._x, y: q._y, h: q._h, line: $.l }; $.x = q._x; $.y = q._y; $.h = q._h; $.vf = $.vl = $.w = 0; $.resolve(true); if (Math.hypot(q._x - $.x, q._y - $.y) > 0.3) $.ev('rule', `The start pose in the code (${q._x.toFixed(1)}, ${q._y.toFixed(1)}) puts part of the robot in a wall or a field element. The simulator moved it to (${$.x.toFixed(1)}, ${$.y.toFixed(1)}).`); else if (d > 1) $.ev('info', `Start position taken from your code: (${q._x.toFixed(1)}, ${q._y.toFixed(1)}, ${(q._h / D2R).toFixed(0)} deg)`); } } } this.posed = true; this.odo.set(q._x, q._y, q._h); this.p = q; } setStartingPose(q) { this.setPose(q); } setX(v) { this.setPose(this.p.withX(v)); } setY(v) { this.setPose(this.p.withY(v)); } setHeading(v) { this.setPose(this.p.withHeading(v)); } setCurrentPoseWithOffset(q) { this.setPose(q); }
     getPose() { return this.p; } pose() { return this.p; } getHeading() { return this.p._h; } getTotalHeading() { return this.p._h; } getVelocity() { const c = Math.cos(this.p._h), s = Math.sin(this.p._h); return S.Vector.xy($.vf * c - $.vl * s, $.vf * s + $.vl * c); } velocity() { return this.getVelocity(); } getAcceleration() { return new S.Vector(); } getAngularVelocity() { return $.w; }
     pathBuilder() { return new PathBuilder(); } setMaxPower(v) { this.pw = clamp(v, 0, 1); } setMaxPowerScaling(v) { this.pw = clamp(v, 0, 1); } getMaxPowerScaling() { return this.pw; }
     followPath(p, a, b) { if (p === null || p === undefined) throw jx('NullPointerException', 'followPath(...) got a path that is null. Is it built before it is used?'); if (!p.segs || !p.segs.length) throw jx('IllegalArgumentException', 'followPath(...) got an empty path'); let hold = this.holdDef; if (typeof a === 'number') { this.pw = clamp(a, 0, 1); if (typeof b === 'boolean') hold = b; } else if (typeof a === 'boolean') hold = a; this.go(p, hold); } follow(p) { this.followPath(p); }
@@ -1300,10 +1333,13 @@ async function runOpMode(files, pickId, cfg, start, opts, onProgress) {
   const op = comp.opmodes.find(o => o.cls === pickId) || comp.opmodes.find(o => o.auto && !o.off) || comp.opmodes[0]; if (!op) return { error: { msg: 'No OpMode found. A class needs @Autonomous (or @TeleOp) above it.' }, opmodes: [] };
   cfg = { ...cfg, pedro: pedroNames(files) }; const sim = new Sim(cfg, start, opts), S = makeSDK(sim), where = l => ({ file: files[Math.floor(l / 1e5)]?.name, line: l % 1e5 }); let error = null;
   if (files.some(f => /^\s*import\s+(static\s+)?com\.acmerobotics\.roadrunner/m.test(f.text))) sim.ev('warn', 'Road Runner is not supported yet, so its paths do not move the robot here.');
+  sim.o.strict = op.auto && !sim.o.anyStart; const where1 = l => l ? where(l) : {};
   try {
     new Function('S', 'R', 'K', '$', comp.code)(S, S.$R, S.$K, sim); const g = S.$run(op.id); let t = Date.now();
     for (; ;) { const r = g.next(); if (r.done) break; if (Date.now() - t > 30) { if (onProgress) await onProgress(Math.max(0, sim.tt) / sim.o.secs); t = Date.now(); if (sim.cancel) break; } }
-  } catch (e) { if (sim.dead) { sim.ev('warn', 'Your code kept running after the 30 seconds. Check opModeIsActive() in every loop, or the robot app may restart.'); } else if (!e.$stop && !(sim.stopReq && e.$cls === 'InterruptedException')) { error = { msg: S.$s(e.$cls || e.$k ? e : e.message || String(e)).replace(/^(\w+): /, (m, c) => e.$cls ? c + ': ' : m), ...where(sim.l), when: 'running', t: sim.tt, raw: e }; } }
+  } catch (e) {
+    if (e.$start) { const q = e.$start, n = v => +v.toFixed(2), pose = p => `(${n(p.x)}, ${n(p.y)}), heading ${Math.round(wrapA(p.h) * 180 / Math.PI)}°`; return { op, opmodes: comp.opmodes, error: { when: 'start', start: q.at, fix: q.fix, code: !!q.line, msg: `At ${pose(q.at)}, ${q.bad.join(', and ')}.` + (q.other ? ` This is a legal start for ${sim.o.alliance === 'red' ? 'blue' : 'red'}, so check the color at the top.` : '') + (q.fix ? ` Closest legal start for ${sim.o.alliance}: ${pose(q.fix)}.` : ''), ...where1(q.line) } }; }
+    if (sim.dead) { sim.ev('warn', 'Your code kept running after the 30 seconds. Check opModeIsActive() in every loop, or the robot app may restart.'); } else if (!e.$stop && !(sim.stopReq && e.$cls === 'InterruptedException')) { error = { msg: S.$s(e.$cls || e.$k ? e : e.message || String(e)).replace(/^(\w+): /, (m, c) => e.$cls ? c + ': ' : m), ...where(sim.l), when: 'running', t: sim.tt, raw: e }; } }
   // let the match clock run out with the motors off, as on the robot
   sim.ops = 0; sim.cmd = null; for (const n in sim.motors) { sim.motors[n].power = 0; sim.motors[n].vt = null; sim.motors[n].en = false; } if (sim.t0 === null) sim.start(); sim.dead = false; const endCode = sim.tt; sim.stopReq = false; while (sim.tt < sim.o.secs + 0.5) { sim.now += 0.01; while (sim.phys + 0.005 <= sim.now) { sim.step(0.005); sim.phys += 0.005; } } sim.rec();
   if (cfg.wires && !error) { const idle = cfg.wires.filter(w => !(w.type === 'm' ? sim.motors : sim.servos)[w.n] && !(sim.usesPedro && w.role.length === 2)).map(w => w.n || 'a part with no name'); if (idle.length) sim.ev0('info', 'Wired, but this code never uses it: ' + idle.join(', ')); }
@@ -1322,7 +1358,8 @@ const empty=()=>st.files.every(f=>!f.text.trim());let pasting=false;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const cfg=()=>({...ROBOTS[st.robot],...st.cfg,map:st.map,wires:st.won&&plugged().length?plugged().map(p=>({n:p.name,type:p.type,role:p.role,port:p.port})):undefined});
 const wallStart=()=>{const c=cfg();return st.al==='red'?{x:59.25,y:W0+c.back,h:Math.PI/2}:{x:84.75,y:W1-c.back,h:-Math.PI/2}};
-const startP=()=>st.start||wallStart();
+let okS='',okP=null;const startP=()=>{const p=st.start||wallStart(),c=cfg(),k=[p.x,p.y,p.h,st.al,c.front,c.back,c.left,c.right].join();if(k!==okS){okS=k;okP=legalStart(c,p,st.al)||p}return okP};
+let arK='',arV=[];const areas=h=>{const c=cfg(),k=[h.toFixed(3),st.al,c.front,c.back,c.left,c.right].join();if(k!==arK){arK=k;arV=startAreas(c,h,st.al)}return arV};
 
 /* files */
 const strip=s=>s.replace(/\/\*[\s\S]*?\*\//g,' ').replace(/\/\/[^\n]*/g,' ');
@@ -1360,7 +1397,7 @@ function row(T){const a=res.sim.trace;let lo=0,hi=a.length-1;while(lo<hi){const 
 function pose(T){if(!res||!res.sim||stale&&t===0&&!playing){const p=startP();return[0,p.x,p.y,p.h,4,0]}const a=res.sim.trace,r=row(T),n=a[a.indexOf(r)+1];if(!n||n[0]-r[0]<1e-6)return r;const k=clamp((T-r[0])/(n[0]-r[0]),0,1);return[T,r[1]+(n[1]-r[1])*k,r[2]+(n[2]-r[2])*k,r[3]+(n[3]-r[3])*k,r[4],r[5]]}
 const BAD=['hit','wall','rule','warn','miss'];
 const evl=(a)=>'<ul class="evs">'+a.map(v=>`<li><button data-at="${Math.max(0,v.t)}" class="${BAD.includes(v.type)?'bad':v.type}"><time>${v.t<=0?'INIT':v.t.toFixed(1)+' s'}</time><span>${esc(v.text)}</span></button></li>`).join('')+'</ul>';
-function results(){const o=$id('out');let h='';const e=res&&res.error;if(e)h+=`<div class="err"><b>${e.when==='running'?`Your code crashed${e.t>0?' at '+e.t.toFixed(1)+' s':' during INIT'}`:'The code cannot run yet'}</b><p>${esc(e.msg)}</p>${e.line?`<button class="pill" id="goto">Show me line ${e.line}</button>`:''}${/hardware device/.test(e.msg)?' <button class="gh" id="gow">Open Wiring</button>':''}</div>`;
+function results(){const o=$id('out');let h='';const e=res&&res.error;if(e)h+=`<div class="err"><b>${e.when==='running'?`Your code crashed${e.t>0?' at '+e.t.toFixed(1)+' s':' during INIT'}`:e.when==='start'?'This start position is not allowed':'The code cannot run yet'}</b><p>${esc(e.msg)}</p>${e.line?`<button class="pill" id="goto">Show me line ${e.line}</button>`:''}${/hardware device/.test(e.msg)?' <button class="gh" id="gow">Open Wiring</button>':''}</div>`;
   if(res&&res.sim){const s=res.score,y=(b,a,p)=>`<li class="${b?'y':''}"><i>${b?'✓':'–'}</i><span>${a}</span><b>${b?'+'+p:'0'}</b></li>`,ev=res.sim.events,bad=ev.filter(v=>BAD.includes(v.type)),ok=ev.filter(v=>!BAD.includes(v.type));
     h+=`<div class="big"><strong>${s.total}</strong><span>auto points (estimate)</span></div><ul class="chk">${y(s.leave,'Left the wall',3)}${y(s.park,'Parked in the LOADING ZONE',5)}${y(s.tips,s.tips>1?`Tipped the HIVE ${s.tips} times`:'Tipped the HIVE',s.tips*20)}</ul>${bad.length?'<h3>Check these</h3>'+evl(bad):''}${ok.length?'<h3>What happened</h3>'+evl(ok):''}`}
   else if(!e)h='<p class="note" style="margin-bottom:22px">Press Run auto to see the result.</p>';o.innerHTML=h;if($id('gow'))$id('gow').onclick=()=>show('wire');if($id('goto'))$id('goto').onclick=()=>go(e.file,e.line)}
@@ -1409,15 +1446,18 @@ function draw(){if(!W)return;const s=res&&res.sim&&!stale?res.sim:null,p=pose(t)
   if(s){for(const q of s.paths){const on=q.t<=t;line(q.pts,on?'rgba(255,255,255,.55)':'rgba(255,255,255,.22)',.35,[1.4,1.4])}const T=[];for(const r of s.trace){if(r[0]>t)break;T.push(r.slice(1,3))}T.push([p[1],p[2]]);line(T,'#ff3b4e',.7);
     for(const q of s.shots){const k=(t-q.t)/.6;if(k<0)continue;const ex=q.x+Math.cos(q.a)*q.d,ey=q.y+Math.sin(q.a)*q.d;if(k<1)dot(q.x+(ex-q.x)*k,q.y+(ey-q.y)*k,1.4*(1+Math.sin(k*Math.PI)*.7),'#facc15');else if(k<4)line([[q.x,q.y],[ex,ey]],`rgba(250,204,21,${.4*(1-(k-1)/3)})`,.25)}
     for(const e of s.events)if((e.type==='hit'||e.type==='rule')&&e.x&&e.t<=t){ctx.beginPath();ctx.arc(X(e.x),Y(e.y),2*U,0,7);ctx.strokeStyle='#ffb020';ctx.lineWidth=.5*U;ctx.stroke()}}
+  // before the run: where the robot may start
+  if(t<.05&&!playing){ctx.beginPath();for(const a of areas(p[3]))ctx.rect(X(a.x0),Y(a.y1),(a.x1-a.x0)*U,(a.y1-a.y0)*U);ctx.save();ctx.globalAlpha=drag?.3:.15;ctx.fillStyle='#22c55e';ctx.fill();ctx.restore();if(W>420){const x=st.al==='red'?30:114,y=st.al==='red'?12.6:131.4;txt('ALLOWED START',x,y,'#4ade80',1.9)}}
   // robot
   ctx.save();ctx.translate(X(p[1]),Y(p[2]));ctx.rotate(-p[3]);const F=c.front*U,B=c.back*U,L=c.left*U,Rr=c.right*U,col=st.al==='red'?RED:BLU;ctx.beginPath();ctx.roundRect(-B,-L,F+B,L+Rr,.8*U);ctx.fillStyle=c.pic&&pic.complete?'rgba(10,10,12,.78)':'#2b2b33';ctx.fill();
   if(c.pic&&pic.complete&&pic.naturalWidth){ctx.save();ctx.rotate(Math.PI/2);ctx.drawImage(pic,-L,-F,L+Rr,F+B);ctx.restore()}ctx.strokeStyle=col;ctx.lineWidth=.55*U;ctx.stroke();if(s&&!stale&&t>0){const q=row(t),lit=(p,x,y,w,h)=>{if(Math.abs(p)<.04)return;ctx.globalAlpha=.45+.55*Math.min(1,Math.abs(p));ctx.fillStyle=p>0?'#22c55e':'#f59e0b';ctx.beginPath();ctx.roundRect((x-w/2)*U,(-y-h/2)*U,w*U,h*U,Math.min(w,h)*U*.35);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=.12*U;ctx.stroke();ctx.globalAlpha=1};
     [[8,1,1],[9,1,-1],[10,-1,1],[11,-1,-1]].forEach(([i,a,b])=>lit(q[i],a*c.wx,b*c.wy,4.1,1.5));const m=res.sim.motors,pw=ro=>Object.keys(m).reduce((v,k)=>m[k].role===ro&&Math.abs(q[12]['m'+k]||0)>Math.abs(v)?q[12]['m'+k]:v,0);if(c.pic){lit(pw('feed'),-.9,4.45-1.2,2,2);lit(pw('shoot'),-.1,2.1-1.2,2,2)}}
   ctx.beginPath();ctx.moveTo(F+2.6*U,0);ctx.lineTo(F+.7*U,-1.6*U);ctx.lineTo(F+.7*U,1.6*U);ctx.closePath();ctx.fillStyle='#fff';ctx.fill();ctx.restore();
+  const er=res&&!stale&&res.error&&res.error.when==='start'?res.error:null;if(er)for(const[q,k]of[[er.fix,'#4ade80'],[er.start,'#ff3b4e']])if(q){const g=new Sim(c,q,{alliance:st.al});g.x=q.x;g.y=q.y;const P=g.corners();line([...P,P[0]],k,.6,[1.6,1.2])}
   if(hover&&!drag){const a=hover[0]>110?'right':'left';txt(`${hover[0].toFixed(1)}, ${hover[1].toFixed(1)}`,hover[0]+(a==='left'?2.5:-2.5),Math.min(140,hover[1]+3),'rgba(255,255,255,.85)',2.4,a)}}
 function size(){const r=$id('field').clientWidth;if(!r)return;W=r;U=r/144;$id('field').width=$id('field').height=r*devicePixelRatio;draw()}new ResizeObserver(size).observe($id('field'));
 const at=e=>{const r=$id('field').getBoundingClientRect();return[(e.clientX-r.left)/U,144-(e.clientY-r.top)/U]};
-function place(x,y,h){const s=new Sim(cfg(),{x,y,h},{alliance:st.al});st.start={x:s.x,y:s.y,h};stale=true;t=0;$id('seek').value=0;inputs();seek(0)}
+function place(x,y,h){st.start=legalStart(cfg(),{x,y,h},st.al);stale=true;t=0;$id('seek').value=0;inputs();seek(0)}
 $id('field').onpointerdown=e=>{const q=at(e),p=pose(t);if(Math.hypot(q[0]-p[1],q[1]-p[2])<10&&t<.05){play(false);drag=[q[0]-p[1],q[1]-p[2],p[3],0];$id('field').setPointerCapture(e.pointerId)}};
 $id('field').onpointermove=e=>{const q=at(e);if(drag){drag[3]=1;place(q[0]-drag[0],q[1]-drag[1],drag[2])}else{hover=q;const p=pose(t);$id('field').style.cursor=t<.05&&Math.hypot(q[0]-p[1],q[1]-p[2])<10?'grab':'crosshair';if(!playing)draw()}};
 $id('field').onpointerup=()=>{if(drag&&drag[3]){save();changed()}drag=null};$id('field').onpointerleave=()=>{hover=null;draw()};
@@ -1450,7 +1490,7 @@ function notes(){for(const e of $id('hubs').querySelectorAll('[data-w]'))e.textC
   $id('wneed').innerHTML=need&&need.length&&on.length?'<b>Names in your code</b><div class="need">'+need.map(q=>{const y=on.some(p=>p.type===q.type&&p.name===q.n);return`<span class="${y?'y':'n'}">${y?'✓':'✗'} ${esc(q.n)}${y?'':' is not wired'}</span>`}).join('')+'</div>':''}
 function live(){const q=res&&res.sim&&!stale&&res.sim.trace.length?row(t):null;for(const e of $id('hubs').querySelectorAll('[data-l]')){const p=pt(e.dataset.l);let v=0,x='';if(q){if(p.type==='m'){const i=['fl','fr','bl','br'].indexOf(p.role);v=i>=0?q[8+i]:q[12]['m'+p.name]||0;x=Math.abs(v)<.01?'off':Math.round(v*100)+'%'}else{const u=q[12]['s'+p.name];x=u==null?'':u.toFixed(2);v=0}}e.textContent=x;e.className=v>.01?'f':v<-.01?'b':''}}
 // a half-second run without wiring shows which names the code asks for
-async function scan(){if(empty())return need=null;const key=st.op+'|'+st.files.map(f=>f.text).join('|');if(key===needKey&&need)return need;let q=null;try{q=await runOpMode(st.files.map(f=>({...f})),st.op,{...cfg(),wires:undefined},startP(),{alliance:st.al,secs:.5,presses:[]})}catch(e){}
+async function scan(){if(empty())return need=null;const key=st.op+'|'+st.files.map(f=>f.text).join('|');if(key===needKey&&need)return need;let q=null;try{q=await runOpMode(st.files.map(f=>({...f})),st.op,{...cfg(),wires:undefined},startP(),{alliance:st.al,secs:.5,presses:[],anyStart:true})}catch(e){}
   needKey=key;need=null;if(q&&q.sim){need=Object.values(q.sim.motors).map(m=>({n:m.n,type:'m',role:m.role})).concat(Object.values(q.sim.servos).map(m=>({n:m.n,type:'s',role:m.role,cr:m.cr})));if(q.sim.pedro)for(const[k,n]of Object.entries(q.sim.pedro)){const o=need.find(x=>x.n===n&&x.type==='m');if(o)o.role=k;else need.push({n,type:'m',role:k})}}
   if(st.tab==='wire')notes();return need}
 $id('wfill').onclick=async()=>{if(empty()){$id('whint').textContent='Add your code first, in the Code tab.';return}const n=await scan();if(!n||!n.length){$id('whint').textContent=n?'This code asks for no motors or servos by name.':'Your code has an error. Press Run auto to see it.';return}

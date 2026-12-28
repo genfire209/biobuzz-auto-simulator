@@ -38,6 +38,29 @@ const wrapA = a => { a = (a + Math.PI) % (2 * Math.PI); if (a < 0) a += 2 * Math
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 class StopSignal extends Error { constructor() { super('stopped'); this.$stop = true; } }
 
+// the closest legal start to a pose, keeping its heading; rounded to 0.1 in along the wall
+function legalStart(cfg, p, alliance) {
+  const s = new Sim(cfg, p, { alliance }); s.x = p.x; s.y = p.y; if (!s.startIssues(0.02).length) return { ...p };
+  s.x = s.y = 0; const b = s.box(), lo = v => Math.ceil((W0 - v) * 100) / 100, hi = v => Math.floor((W1 - v) * 100) / 100, r1 = v => Math.round(v * 10) / 10; let best = null;
+  const walls = [['y', lo(b.y0)], ['y', hi(b.y1)], alliance === 'red' ? ['x', lo(b.x0)] : ['x', hi(b.x1)]];
+  const far = ([ax, w]) => Math.abs((ax === 'y' ? p.y : p.x) - w); walls.sort((m, n) => far(m) - far(n));
+  for (const [ax, w] of walls) for (let k = 0; k <= 1440; k++) {
+    if (best && Math.hypot(far([ax, w]), k / 10 - 0.1) > best.d) break;
+    let found = false; for (const q of k ? [-k, k] : [0]) { const u = r1(ax === 'y' ? p.x : p.y) + q / 10; if (u < 0 || u > 144) continue; s.x = ax === 'y' ? u : w; s.y = ax === 'y' ? w : u; if (s.startIssues(0.02).length) continue; found = true; const d = Math.hypot(s.x - p.x, s.y - p.y); if (!best || d < best.d - 1e-9) best = { x: +s.x.toFixed(2), y: +s.y.toFixed(2), h: p.h, d }; }
+    if (found) break;
+  }
+  return best ? { x: best.x, y: best.y, h: best.h } : null;
+}
+// where the robot may stand at the start with this heading: one rectangle per stretch of wall
+function startAreas(cfg, h, alliance) {
+  const s = new Sim(cfg, { x: 40, y: 40, h }, { alliance }), out = []; s.x = s.y = 0; const b = s.box();
+  for (const [ax, w] of [['y', W0 - b.y0], ['y', W1 - b.y1], alliance === 'red' ? ['x', W0 - b.x0] : ['x', W1 - b.x1]]) {
+    let a = null, z = 0; const end = () => { if (a !== null) out.push(ax === 'y' ? { x0: a + b.x0, x1: z + b.x1, y0: w + b.y0, y1: w + b.y1 } : { x0: w + b.x0, x1: w + b.x1, y0: a + b.y0, y1: z + b.y1 }); a = null; };
+    for (let u = 0; u <= 144; u += 0.25) { s.x = ax === 'y' ? u : w; s.y = ax === 'y' ? w : u; if (s.startIssues(0.02).length) end(); else { if (a === null) a = u; z = u; } } end();
+  }
+  return out;
+}
+
 class Sim {
   constructor(cfg, start, opts) {
     this.c = cfg; this.o = Object.assign({ alliance: 'red', secs: 30, presses: [], preload: 4 }, opts);
@@ -81,14 +104,14 @@ class Sim {
   toLocal(px, py) { const c = Math.cos(this.h), s = Math.sin(this.h), dx = px - this.x, dy = py - this.y; return [dx * c + dy * s, -dx * s + dy * c]; }
   corners() { const c = this.c; return [this.toField(c.front, c.left), this.toField(c.front, -c.right), this.toField(-c.back, -c.right), this.toField(-c.back, c.left)]; }
   box() { const p = this.corners(), xs = p.map(q => q[0]), ys = p.map(q => q[1]); return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }; }
-  overlap(r) { // push-out vector if the robot overlaps r, a rectangle or a convex outline (p)
+  overlap(r, pad = 0) { // push-out vector if the robot overlaps r, a rectangle or a convex outline (p)
     const P = this.corners(), c = Math.cos(this.h), s = Math.sin(this.h), R = r.p || [[r.x0, r.y0], [r.x1, r.y0], [r.x1, r.y1], [r.x0, r.y1]]; let best = null;
     const axes = [[c, s], [-s, c]]; for (let i = 0; i < R.length; i++) { const a = R[i], b = R[(i + 1) % R.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); axes.push([-(b[1] - a[1]) / L, (b[0] - a[0]) / L]); }
     for (const [ax, ay] of axes) {
       let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;
       for (const p of P) { const d = p[0] * ax + p[1] * ay; a0 = Math.min(a0, d); a1 = Math.max(a1, d); }
       for (const p of R) { const d = p[0] * ax + p[1] * ay; b0 = Math.min(b0, d); b1 = Math.max(b1, d); }
-      const u = b1 - a0, v = a1 - b0; if (u <= 1e-6 || v <= 1e-6) return null; const m = u < v ? u : -v;
+      const u = b1 - a0, v = a1 - b0; if (u <= 1e-6 - pad || v <= 1e-6 - pad) return null; const m = u < v ? u : -v;
       if (!best || Math.abs(m) < Math.abs(best[2])) best = [ax * m, ay * m, m];
     }
     return best;
@@ -113,14 +136,24 @@ class Sim {
       if (!any) break;
     }
   }
-  checkStart() {
-    const b = this.box(), a = this.o.alliance, bad = [];
-    if (!this.onWall()) bad.push('it is not touching a wall (G304 C)');
-    if (a === 'red' ? b.x1 > 72.01 : b.x0 < 71.99) bad.push(`it is not fully on the ${a} side (G304 A)`);
+  // the start rules (manual TU15, G304 and R102): what is wrong with the robot standing here
+  startIssues(tol = 0.25) {
+    const b = this.box(), a = this.o.alliance, bad = [], out = b.x0 < W0 - tol || b.y0 < W0 - tol || b.x1 > W1 + tol || b.y1 > W1 + tol;
+    if (out) bad.push('part of the robot is outside the field (G304 A)');
+    if (a === 'red' ? b.x1 > 72 + Math.min(tol, 0.05) : b.x0 < 72 - Math.min(tol, 0.05)) bad.push(`it is not fully on the ${a} side (G304 A)`);
+    if (!out && !(b.x0 < W0 + tol || b.y0 < W0 + tol || b.x1 > W1 - tol || b.y1 > W1 - tol)) bad.push('it is not touching a field wall (G304 C)');
+    if (!bad.length && this.solids.some(q => q.t === 'flower' && this.overlap(q, 0.02))) bad.push('it is touching a FLOWER (G304 D)');
+    if (!bad.length && this.solids.some(q => q.t !== 'flower' && this.overlap(q))) bad.push('it is inside the HIVE frame');
     if (this.inZone('red') || this.inZone('blue')) bad.push('it is in a LOADING ZONE (G304 E)');
-    if (this.c.front + this.c.back > 18.01 || this.c.left + this.c.right > 18.01) bad.push('it is bigger than 18 x 18 in (R102)');
-    if (bad.length) this.ev('rule', 'Start position is not legal: ' + bad.join('; '));
+    return bad;
+  }
+  checkStart() {
+    const c = this.c, now = { x: this.x, y: this.y, h: this.h }; if (this.codePose) Object.assign(this, { x: this.codePose.x, y: this.codePose.y, h: this.codePose.h });
+    const bad = this.startIssues(), at = { x: this.x, y: this.y, h: this.h }; let other = false; if (bad.length) { const a = this.o.alliance; this.o.alliance = a === 'red' ? 'blue' : 'red'; other = !this.startIssues().length; this.o.alliance = a; } Object.assign(this, now);
+    if (c.front + c.back > 18.01 || c.left + c.right > 18.01) bad.push('the robot is bigger than 18 x 18 in (R102)');
     if (this.movedInInit) this.ev('rule', 'The robot moved before START (G304 H)');
+    if (!bad.length) return; if (!this.o.strict) { this.ev('rule', 'Start position is not legal: ' + bad.join('; ')); return; }
+    const e = new StopSignal(); e.$start = { bad, at, other, fix: legalStart(c, at, this.o.alliance), line: this.codePose && this.codePose.line }; throw e;
   }
 
   /* physics */

@@ -1,0 +1,15 @@
+// Checks the start rules of the manual (TU15, G304 A C D E): legal starts pass, illegal ones stop the auto, and the suggested start is legal.
+const X = require('./run.js'), H = Math.PI / 2, c = X.ROBOTS.main; let bad = 0; const ok = (n, v, d) => { if (!v) bad++; console.log(v ? 'ok  ' : 'BAD ', n, v ? '' : JSON.stringify(d)); };
+const code = (x, y, h, kind = 'Autonomous') => [{ name: 'T.java', text: `import com.qualcomm.robotcore.eventloop.opmode.*; import com.pedropathing.follower.Follower; import com.pedropathing.geometry.Pose;\n@${kind}\npublic class T extends OpMode { Follower f;\n public void init() { try { f = Constants.createFollower(hardwareMap);\n f.setStartingPose(new Pose(${x}, ${y}, Math.toRadians(${h}))); } catch (Exception e) { } }\n public void loop() { f.update(); } }` }];
+const run = (al, x, y, h, kind) => X.runOpMode(code(x, y, h, kind), null, { ...c }, { x: 59.25, y: 7.4, h: H }, { alliance: al, presses: [], secs: 1 });
+(async () => {
+  for (const [n, al, x, y, h] of [['red audience wall', 'red', 59.25, 7.4, 90], ['red wall', 'red', 7.4, 72, 0], ['red far wall', 'red', 30, 136.6, -90], ['blue far wall', 'blue', 84.75, 136.6, -90], ['blue wall', 'blue', 136.6, 72, 180], ['blue audience wall', 'blue', 80, 7.4, 90]]) { const r = await run(al, x, y, h); ok('legal: ' + n, !r.error && r.sim, r.error); }
+  for (const [n, al, x, y, h, re] of [['off the wall', 'red', 59, 30, 90, /not touching a field wall/], ['over the center line', 'red', 70, 7.4, 90, /not fully on the red side/], ['red start on blue', 'blue', 59.25, 7.4, 90, /blue side.*legal start for red/], ['red LOADING ZONE', 'red', 7.4, 107, 0, /LOADING ZONE/], ['blue LOADING ZONE', 'blue', 136.6, 37, 180, /LOADING ZONE/], ['FLOWER on the red wall', 'red', 7.4, 50, 0, /FLOWER/], ['FLOWER on the far wall', 'red', 48.6, 136.6, -90, /FLOWER/], ['half outside', 'red', 59, 3, 90, /outside the field/]]) {
+    const r = await run(al, x, y, h), e = r.error || {}; ok('stopped: ' + n, e.when === 'start' && re.test(e.msg) && e.line === 5 && !r.sim, e); if (!e.fix) { ok('  has a suggestion', false, e); continue; }
+    const f = await run(al, e.fix.x, e.fix.y, h); ok(`  suggested (${e.fix.x}, ${e.fix.y}) is legal, ${Math.hypot(e.fix.x - x, e.fix.y - y).toFixed(1)} in away`, !f.error, f.error);
+  }
+  const t = await run('red', 59, 30, 90, 'TeleOp'); ok('TeleOp may start anywhere', !t.error, t.error);
+  let n = 0, w = 0; const t0 = Date.now(); for (let i = 0; i < 400; i++) { const al = i % 2 ? 'red' : 'blue', q = { x: Math.random() * 144, y: Math.random() * 144, h: Math.random() * 7 }, f = X.legalStart({ ...c }, q, al), s = f && new X.Sim({ ...c }, f, { alliance: al }); if (!f || s.startIssues().length) w++; n++; } ok(`400 random drops all snap to a legal spot (${((Date.now() - t0) / n).toFixed(1)} ms each)`, !w, w);
+  console.log('red areas', JSON.stringify(X.startAreas({ ...c }, H, 'red').map(a => Object.values(a).map(v => +v.toFixed(1)))));
+  console.log(bad ? bad + ' wrong' : 'start rules work'); process.exit(bad ? 1 : 0);
+})();

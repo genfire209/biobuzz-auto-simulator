@@ -1,6 +1,6 @@
 // node test/run.js [red|blue] file.java|folder ...   runs an auto without the page and prints what happened
 const fs=require('fs'),path=require('path'),vm=require('vm');const src=['java.js','sim.js','sdk.js'].map(f=>fs.readFileSync(path.join(__dirname,'../src',f),'utf8').replace(/if \(typeof module[^\n]*\n?/g,'')).join('\n');
-const ctx={console,Date,Math,setTimeout};vm.createContext(ctx);vm.runInContext(src+'\nthis.X={runOpMode,ROBOTS,FIELD,compileJava,sdkHas,Sim};',ctx);const X=ctx.X;module.exports=X;
+const ctx={console,Date,Math,setTimeout};vm.createContext(ctx);vm.runInContext(src+'\nthis.X={runOpMode,ROBOTS,FIELD,compileJava,sdkHas,Sim,legalStart,startAreas};',ctx);const X=ctx.X;module.exports=X;
 const walk=p=>fs.statSync(p).isDirectory()?fs.readdirSync(p).flatMap(f=>walk(path.join(p,f))):p.endsWith('.java')?[p]:[];
 if(require.main===module)(async()=>{const a=process.argv.slice(2);const al=['red','blue'].includes(a[0])?a.shift():'red';let op=null;if(a[0].startsWith('op='))op=a.shift().slice(3);const presses=a[0].startsWith('press=')?a.shift().slice(6).split(','):[];const robot=a[0].startsWith('robot=')?JSON.parse(a.shift().slice(6)):{};
 const files=a.flatMap(walk).map(p=>({name:path.basename(p),text:fs.readFileSync(p,'utf8')}));const cfg={...X.ROBOTS.main,...robot};const st=al==='red'?{x:59.25,y:1.33+cfg.back,h:Math.PI/2}:{x:84.75,y:142.67-cfg.back,h:-Math.PI/2};
