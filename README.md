@@ -6,15 +6,19 @@ Runs your real FTC autonomous code on a top-down BIOBUZZ field, so you can see w
 
 Open `index.html` in a browser. It is one file and works offline.
 
-1. Drop in your `.java` files or your TeamCode folder, paste code, or load an example.
-2. Pick red or blue and press **Run auto**.
-3. Play, pause or scrub through the run. The Results tab shows points, shots, wall hits and crashes.
+1. Drop in your `.java` files, choose your TeamCode folder, paste code, or pick an example. It runs right away.
+2. Pick red or blue at the top and press **Run again** after a change.
+3. Play, pause or scrub through the run. Results shows points, shots, wall hits and crashes.
 
 Your code stays in your browser. Nothing is uploaded.
 
 ## What works
 
 Plain FTC SDK OpModes, goBILDA Pinpoint, Pedro Pathing 2, and Pedro Pathing 3 with Ivy. Road Runner, FTCLib and NextFTC are not supported.
+
+## Sizes
+
+The field is drawn from the official field CAD (am-5850) and the robot from the team CAD. `node test/scale.js` checks every size.
 
 ## What is estimated
 

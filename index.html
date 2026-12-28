@@ -17,14 +17,14 @@ h1{font-size:22px;letter-spacing:-.035em;font-weight:700;margin:0 auto 0 0;line-
 .gh{border:1px solid var(--line);background:var(--p2);border-radius:999px;padding:7px 14px;font-size:14px;white-space:nowrap;transition:border-color .3s}.gh:hover{border-color:rgba(255,255,255,.3)}
 .seg{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--p1)}.seg button{border:0;background:none;border-radius:999px;padding:6px 14px;color:var(--mut);font-size:14px;font-weight:600}.seg button[aria-pressed=true]{background:rgba(255,255,255,.12);color:var(--ink)}.seg .r[aria-pressed=true]{background:var(--red);color:#fff}.seg .b[aria-pressed=true]{background:#1d4ed8;color:#fff}
 select,input[type=text],input[type=number]{background:var(--p2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:0}
-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,calc(100vh - 208px)) minmax(400px,1fr);gap:16px;padding:16px 20px}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,calc(100vh - 236px)) minmax(400px,1fr);gap:16px;padding:16px 20px}
 .left{min-width:0;display:flex;flex-direction:column;gap:12px}
 #field{width:100%;aspect-ratio:1;display:block;border-radius:18px;border:1px solid var(--line);background:var(--p1);touch-action:none}
 .bar{display:flex;align-items:center;gap:12px}.bar button{flex:none}
 .play{width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#000;display:grid;place-items:center}.play svg{width:18px;height:18px;fill:currentColor}
 .tl{flex:1;position:relative;height:44px;display:flex;align-items:center}.tl input{width:100%;margin:0;accent-color:var(--red);position:relative;z-index:1}
 #marks{position:absolute;left:8px;right:8px;top:4px;height:8px}#marks i{position:absolute;width:3px;height:8px;border-radius:2px;margin-left:-1px;background:var(--mut)}
-.nums{display:grid;grid-template-columns:repeat(6,1fr);border:1px solid var(--line);border-radius:14px;background:var(--p1);overflow:hidden}.nums div{padding:7px 12px;border-right:1px solid var(--line);min-width:0}.nums div:last-child{border:0}.nums span{display:block;font-size:12px;color:var(--mut)}.nums b{font:600 17px/1.2 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.nums{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;border:1px solid var(--line);border-radius:14px;background:var(--p1);overflow:hidden}.nums div{padding:7px 12px;border-right:1px solid var(--line);min-width:0}.nums div:last-child{border:0}.nums span{display:block;font-size:12px;color:var(--mut)}.nums b{font:600 17px/1.2 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
 .panel{min-width:0;min-height:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:18px;background:var(--p1);overflow:hidden}
 .tabs{display:flex;border-bottom:1px solid var(--line);padding:0 10px}.tabs button{border:0;background:none;padding:14px 14px 12px;color:var(--mut);font-weight:600;border-bottom:2px solid transparent}.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--red)}
 .pane{flex:1;min-height:0;display:flex;flex-direction:column}.pane[hidden]{display:none}.scroll{overflow:auto;padding:18px}
@@ -35,13 +35,19 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,calc(100vh 
 .gut{position:absolute;left:0;top:0;width:52px;padding:10px 10px 10px 0;text-align:right;color:rgba(255,255,255,.4);white-space:pre;user-select:none}
 #hl{position:absolute;left:0;right:0;height:20px;background:rgba(225,29,46,.28);border-left:3px solid var(--red);display:none;pointer-events:none}
 .err{border:1px solid rgba(225,29,46,.6);background:rgba(225,29,46,.12);border-radius:14px;padding:14px 16px;margin-bottom:18px}.err b{display:block;margin-bottom:4px}.err p{margin:0 0 10px;overflow-wrap:anywhere}
-.score{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;margin:10px 0 22px}.score strong{font-size:56px;line-height:.9;letter-spacing:-.05em}.score ul{list-style:none;margin:0;padding:0;color:var(--mut);font-size:14px}.score .y{color:var(--ink)}
 .evs{list-style:none;margin:10px 0 22px;padding:0}.evs button{display:grid;grid-template-columns:52px 1fr;gap:10px;width:100%;text-align:left;border:0;background:none;padding:7px 6px;border-radius:8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.evs button:hover{background:var(--p2)}.evs time{font:13px/22px var(--mono);color:var(--mut)}.evs .bad{color:var(--reds)}.evs .tip,.evs .shot{color:#ffd24a}.evs .future{opacity:.42}
 pre{margin:10px 0 0;background:var(--p2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:13px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;min-height:64px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px 16px;margin:12px 0 26px}.grid label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}.grid input,.grid select{color:var(--ink);font-size:15px;width:100%}.note{color:var(--mut);font-size:14px;margin:8px 0 0;max-width:62ch}
 .start{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--mut)}.start input{width:78px;color:var(--ink)}.start label{display:flex;gap:6px;align-items:center}
+.go{padding:clamp(20px,4vh,44px) clamp(18px,3vw,40px);overflow:auto}.go h2{font-size:clamp(30px,3.4vw,46px);line-height:1.04;letter-spacing:-.045em;margin:0 0 10px;text-wrap:balance}.go p{color:var(--mut);margin:0 0 22px;max-width:46ch}
+.dz{border:2px dashed rgba(255,255,255,.22);border-radius:18px;padding:34px 20px;text-align:center;transition:border-color .3s}.dz:hover{border-color:var(--red)}.dz b{display:block;font-size:20px;letter-spacing:-.02em;margin-bottom:14px}.dz .pill{font-size:17px;padding:13px 28px}.dz small{display:block;margin-top:16px;font-size:14px;color:var(--mut)}
+.lnk{border:0;background:none;padding:2px;color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--red)}.lnk:hover{color:var(--reds)}
+.exs{display:grid;gap:8px;margin-top:12px}.exs button{display:flex;justify-content:space-between;gap:12px;text-align:left;border:1px solid var(--line);background:var(--p2);border-radius:14px;padding:12px 16px}.exs button:hover{border-color:rgba(255,255,255,.3)}.exs span{color:var(--mut);font-size:14px}
+.chk{list-style:none;margin:0 0 24px;padding:0}.chk li{display:grid;grid-template-columns:30px 1fr auto;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.chk i{font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:rgba(255,255,255,.12);color:var(--mut)}.chk .y i{background:#16a34a;color:#fff}.chk li:not(.y){color:var(--mut)}.chk b{font:600 15px var(--mono)}
+.big{display:flex;align-items:baseline;gap:12px;margin:0 0 8px}.big strong{font-size:64px;line-height:1;letter-spacing:-.05em}.big span{color:var(--mut);font-size:16px}
+h3{font-size:17px;letter-spacing:-.02em;margin:0 0 4px}details{border-top:1px solid var(--line);padding:14px 0}summary{cursor:pointer;font-weight:600}
 #drop{position:fixed;inset:12px;border:2px dashed var(--red);border-radius:18px;background:rgba(0,0,0,.82);display:none;place-items:center;font-size:28px;font-weight:700;letter-spacing:-.03em;z-index:9}
-@media(max-width:940px){main{grid-template-columns:minmax(0,1fr);padding:12px}.panel{min-height:560px}.nums{grid-template-columns:repeat(3,1fr)}.nums div:nth-child(3){border-right:0}.nums div:nth-child(-n+3){border-bottom:1px solid var(--line)}header{padding:12px}h1{width:100%}}
+@media(max-width:940px){main{flex:none;grid-template-columns:minmax(0,1fr);padding:12px}.panel{min-height:560px}.nums{grid-template-columns:1fr 1fr}.nums div:nth-child(2){border-right:0}.nums div:nth-child(-n+2){border-bottom:1px solid var(--line)}header{padding:12px}h1{width:100%}#run{margin-left:auto}.first .panel{order:-1;min-height:0;overflow:visible}.go{overflow:visible}.exs button{flex-direction:column;gap:2px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -49,7 +55,7 @@ pre{margin:10px 0 0;background:var(--p2);border:1px solid var(--line);border-rad
 <header>
   <h1>BIOBUZZ Auto Simulator</h1>
   <div class="seg" role="group" aria-label="Alliance"><button class="r" id="red">Red</button><button class="b" id="blue">Blue</button></div>
-  <select id="op" aria-label="OpMode to run"></select>
+  <select id="op" aria-label="Which auto to run"></select>
   <button class="pill" id="run">Run auto</button>
 </header>
 <main>
@@ -57,28 +63,36 @@ pre{margin:10px 0 0;background:var(--p2);border:1px solid var(--line);border-rad
     <canvas id="field" aria-label="Field seen from above. Drag the robot to change where it starts."></canvas>
     <div class="bar">
       <button class="play" id="play" aria-label="Play"></button>
-      <div class="tl"><div id="marks"></div><input type="range" id="seek" min="0" max="30.5" step="0.02" value="0" aria-label="Match time"></div>
+      <b id="nt" style="font:600 15px var(--mono);min-width:52px">0.0 s</b><div class="tl"><div id="marks"></div><input type="range" id="seek" min="0" max="30.5" step="0.02" value="0" aria-label="Match time"></div>
       <select id="speed" aria-label="Playback speed"><option value=".25">0.25x</option><option value=".5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="4">4x</option></select>
     </div>
-    <div class="nums"><div><span>Time</span><b id="nt">0.0 s</b></div><div><span>X</span><b id="nx"></b></div><div><span>Y</span><b id="ny"></b></div><div><span>Heading</span><b id="nh"></b></div><div><span>Balls held</span><b id="nb"></b></div><div><span>Points</span><b id="np"></b></div></div>
+    <div class="nums"><div><span>Position (x, y)</span><b id="nx"></b></div><div><span>Heading</span><b id="nh"></b></div><div><span>Balls held</span><b id="nb"></b></div><div><span>Points</span><b id="np"></b></div></div>
   </section>
   <section class="panel">
-    <div class="tabs" role="tablist"><button role="tab" data-t="code">Code</button><button role="tab" data-t="res">Results</button><button role="tab" data-t="bot">Robot</button></div>
+    <div class="tabs" role="tablist" id="tabs"><button role="tab" data-t="res">Results</button><button role="tab" data-t="code">Code</button><button role="tab" data-t="bot">Robot</button></div>
+    <div class="pane go" id="p-go">
+      <h2>See where your auto goes.</h2>
+      <p>Add your autonomous code and it runs right away on the BIOBUZZ field.</p>
+      <div class="dz"><b>Drop your .java files here</b><button class="pill" id="addf">Choose files</button><small>or <button class="lnk" id="addd">choose your TeamCode folder</button> or <button class="lnk" id="paste">paste code</button></small></div>
+      <h3 style="margin-top:28px">No code yet? Watch an example</h3>
+      <div class="exs" id="exs"></div>
+      <p class="note" style="margin-top:22px">Your code stays on this device.</p>
+    </div>
     <div class="pane" id="p-code">
-      <div class="tools"><button class="gh" id="addf">Add .java files</button><button class="gh" id="addd">Add TeamCode folder</button><button class="gh" id="paste">New empty file</button><select id="ex" aria-label="Load an example"><option value="">Load an example</option></select></div>
+      <div class="tools"><button class="gh" id="more">Add files</button><button class="gh" id="newf">New file</button><button class="gh" id="over" style="margin-left:auto">Start over</button></div>
       <div class="files" id="files"></div>
       <div class="ed"><div id="hl"></div><div class="gut" id="gut" aria-hidden="true"></div><textarea id="ta" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Java code" placeholder="Paste your auto here, or drop your .java files anywhere on this page."></textarea></div>
       <input type="file" id="fi" multiple accept=".java" hidden><input type="file" id="di" webkitdirectory hidden>
     </div>
-    <div class="pane scroll" id="p-res"><div id="out"></div><div class="lab">Telemetry</div><pre id="tel"></pre></div>
+    <div class="pane scroll" id="p-res"><div id="out"></div><details id="teld"><summary>Telemetry from your code</summary><pre id="tel"></pre></details></div>
     <div class="pane scroll" id="p-bot">
-      <div class="lab">Start position</div>
-      <p class="note">Drag the robot on the field, or type it here. If your code calls setStartingPose or setPose, that position is used instead.</p>
-      <div class="start" style="margin:12px 0 26px"><label>X <input type="number" id="sx" step="0.5"></label><label>Y <input type="number" id="sy" step="0.5"></label><label>Heading <input type="number" id="sh" step="15"></label><button class="gh" id="sreset">Back to the wall</button></div>
-      <div class="lab">Robot</div><div class="grid" id="cfg"></div>
-      <div class="lab">Motors</div><p class="note" id="mnote">Run your auto once to see its motors here.</p><div class="grid" id="mot"></div>
-      <div class="lab">What is estimated</div>
-      <p class="note">The field, robot size and wheel positions come from the CAD. Speeds, shots and ball pickups are estimates: measure your real top speed and type it in above. Motor directions are trusted, so a motor that spins the wrong way on the real robot looks fine here. Always test on the field too.</p>
+      <h3>Start position</h3>
+      <p class="note">Drag the robot on the field. If your code sets a start pose, that one is used.</p>
+      <div class="start" style="margin:12px 0 28px"><label>X <input type="number" id="sx" step="0.5"></label><label>Y <input type="number" id="sy" step="0.5"></label><label>Heading <input type="number" id="sh" step="15"></label><button class="gh" id="sreset">Reset</button></div>
+      <h3>Your robot</h3><p class="note">Measure your real top speed for the most accurate run.</p><div class="grid" id="cfg"></div>
+      <details id="motd"><summary>Motors</summary><p class="note" id="mnote">Run your auto once to see its motors here.</p><div class="grid" id="mot"></div></details>
+      <details><summary>More settings</summary><div class="grid" id="cfg2"></div></details>
+      <details><summary>How accurate is this?</summary><p class="note">The field is measured from the official field CAD, and the robot from your team's CAD. Speeds, shots and ball pickups are estimates. Motor directions are trusted, so a motor that spins the wrong way on the real robot looks fine here. Always test on the field too.</p><p class="note">Positions are in inches. (0, 0) is the corner by the audience on the red side, x goes right, y goes away from the audience. One tile is 23.5 in. This is the same as Pedro Pathing.</p></details>
     </div>
   </section>
 </main>
@@ -662,23 +676,38 @@ function compileJava(files, sdkHas) {
 // The simulated field, robot and match clock. Units: inches, seconds, radians.
 // Field frame (same as Pedro Pathing): origin at the audience-side corner by the red
 // alliance, x to the right, y away from the audience, heading 0 = +x, counterclockwise +.
+// Every number here was measured in the official field CAD (AndyMark am-5850, Field.step).
+const W0 = 1.33, W1 = 142.67; // inside faces of the wall panels
+// a FLOWER seen from above: distance from the wall side of the field, and sideways from its middle
+const FLOWER = [[W0, -3.34], [2.4, -3.34], [3, -2.97], [4.6, -2.97], [6.37, -2], [6.37, 2], [4.6, 2.97], [3, 2.97], [2.4, 3.34], [W0, 3.34]];
+const flower = (n, side, mid) => { const p = FLOWER.map(([d, q]) => side === 'red' ? [d, mid + q] : side === 'blue' ? [144 - d, mid + q] : side === 'far' ? [mid + q, 144 - d] : [mid + q, d]); return { n, t: 'flower', p, ball: side === 'red' ? [3.96, mid] : side === 'blue' ? [140.04, mid] : side === 'far' ? [mid, 140.04] : [mid, 3.96] }; };
 const FIELD = {
-  // Official field CAD (am-5850) and Competition Manual TU15.
-  wall0: 1.3, wall1: 142.7, seams: [25, 48.5, 72, 95.5, 119],
+  wall0: W0, wall1: W1, frame0: 0.35, frame1: 143.65, seams: [25, 48.5, 72, 95.5, 119],
   solids: [
-    { n: 'HIVE frame (red side)', x0: 47.3, x1: 49.3, y0: 52.5, y1: 91.5, t: 'bar' },
-    { n: 'HIVE frame (blue side)', x0: 94.7, x1: 96.7, y0: 52.5, y1: 91.5, t: 'bar' },
-    { n: 'FLOWER on the red wall', x0: 0, x1: 7.6, y0: 45.3, y1: 51.9, t: 'flower' },
-    { n: 'FLOWER on the far wall', x0: 45.3, x1: 51.9, y0: 136.4, y1: 144, t: 'flower' },
-    { n: 'FLOWER on the blue wall', x0: 136.4, x1: 144, y0: 92.1, y1: 98.7, t: 'flower' },
-    { n: 'FLOWER on the audience wall', x0: 92.1, x1: 98.7, y0: 0, y1: 7.6, t: 'flower' }],
-  zones: { red: { x0: 1.3, x1: 12.9, y0: 95.5, y1: 119 }, blue: { x0: 131.1, x1: 142.7, y0: 25, y1: 48.5 } },
-  gardens: { red: { x0: 1.9, x1: 24.6, y0: 1.3, y1: 3.3 }, blue: { x0: 119.4, x1: 142.1, y0: 140.7, y1: 142.7 } },
-  hiveX: { red: 59.25, blue: 84.75 }, cellY: 14, ballR: 1.4
+    { n: 'HIVE frame (red side)', x0: 47.27, x1: 49.25, y0: 52.53, y1: 91.47, t: 'bar' },
+    { n: 'HIVE frame (blue side)', x0: 94.75, x1: 96.73, y0: 52.53, y1: 91.47, t: 'bar' },
+    flower('FLOWER on the red wall', 'red', 48.6), flower('FLOWER on the far wall', 'far', 48.6), flower('FLOWER on the blue wall', 'blue', 95.4), flower('FLOWER on the audience wall', 'audience', 95.4)],
+  // LOADING ZONEs and GARDENs include their 1 in tape lines
+  zones: { red: { x0: W0, x1: 12.9, y0: 95.91, y1: 118.6 }, blue: { x0: 131.1, x1: W1, y0: 25.4, y1: 48.09 } },
+  gardens: { red: { x0: 1.9, x1: 24.59, y0: 1.9, y1: 3.9 }, blue: { x0: 119.41, x1: 142.1, y0: 140.1, y1: 142.1 } },
+  // CELLs from above: [sideways from the HIVE's middle, distance from the field's middle line]
+  cellUp: [[-10.5, 19.4], [-10.5, 5.1], [0, 1.63], [10.5, 5.1], [10.5, 19.4]], cellUpOpen: [[-10.5, 19.4], [-10.5, 14.9], [0, 12], [10.5, 14.9], [10.5, 19.4]],
+  cellDown: [[-10.5, 7.4], [-10.5, 22], [0, 25.13], [10.5, 22], [10.5, 7.4]], cellDownBack: [[-10.5, 7.4], [-10.5, 11.4], [0, 14.7], [10.5, 11.4], [10.5, 7.4]],
+  nectar: [1.02, 4.63, 8.25], nectarY: 9.5, nectarR: 1.8, topBar: [60.01, 84.01],
+  hiveX: { red: 59.26, blue: 84.76 }, cellY: 16.4, cellEnd: 19.4, ballR: 1.4
 };
+// The four legs lean in from the ends of the frame up to the pivot. Only the part below the robot's height is in its way.
+function hiveLegs(tall) {
+  const z = Math.min(tall, 40), out = [];
+  for (const sx of [1, -1]) for (const sy of [1, -1]) {
+    const ax = 48.35, ay = 53.5, bx = ax + 0.278 * (z - 1), by = ay + 0.449 * (z - 1), L = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / L * 0.55, ny = (bx - ax) / L * 0.55;
+    out.push({ n: `HIVE leg (${sx > 0 ? 'red' : 'blue'} side)`, t: 'leg', p: [[ax + nx, ay + ny], [bx + nx, by + ny], [bx - nx, by - ny], [ax - nx, ay - ny]].map(([x, y]) => [sx > 0 ? x : 144 - x, sy > 0 ? y : 144 - y]) });
+  }
+  return out;
+}
 const ROBOTS = {
-  main: { name: 'Our robot (from the CAD)', front: 8.06, back: 6.07, left: 6.89, right: 6.89, intakeW: 3.4, vf: 70, vs: 55, tpi: 30.3, wx: 3.7, wy: 5.32, holds: 4, turret: '', turretTpd: 6.27, loop: 15, camFlip: false, pic: true },
-  box: { name: 'Plain 18 x 18 robot', front: 9, back: 9, left: 9, right: 9, intakeW: 12, vf: 60, vs: 48, tpi: 41.8, wx: 6.5, wy: 7, holds: 4, turret: '', turretTpd: 6.27, loop: 15, camFlip: false }
+  main: { name: 'Our robot (from the CAD)', front: 8.06, back: 6.07, left: 6.89, right: 6.89, intakeW: 3.4, vf: 70, vs: 55, tpi: 30.3, wx: 3.7, wy: 5.32, holds: 4, turret: '', turretTpd: 6.27, loop: 15, tall: 18, camFlip: false, pic: true },
+  box: { name: 'Plain 18 x 18 robot', front: 9, back: 9, left: 9, right: 9, intakeW: 12, vf: 60, vs: 48, tpi: 41.8, wx: 6.5, wy: 7, holds: 4, turret: '', turretTpd: 6.27, loop: 15, tall: 18, camFlip: false }
 };
 const wrapA = a => { a = (a + Math.PI) % (2 * Math.PI); if (a < 0) a += 2 * Math.PI; return a - Math.PI; };
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -693,8 +722,8 @@ class Sim {
     this.balls = []; this.flowers = {}; this.trace = []; this.tel = []; this.telNow = -1; this.events = []; this.paths = []; this.shots = []; this.warned = new Set(); this.touch = {};
     this.fly = 0; this.feedT = 0; this.pickT = 0; this.flowerT = 0; this.gate0 = {}; this.lastRec = -1; this.tips = 0; this.tipLog = []; this.crossed = false; this.outT = 0;
     this.hive = { red: { up: -1, w: 5 }, blue: { up: 1, w: 5 } }; // up: -1 audience CELL, +1 far CELL; w = weight in POLLEN (3 NECTAR = 5), 8 tips it
-    const r = FIELD.ballR;
-    for (let i = 0; i < 4; i++) { this.ball(1.3 + r + i * 2.85, 1.3 + r); this.ball(142.7 - r - i * 2.85, 142.7 - r); }
+    this.solids = [...FIELD.solids, ...hiveLegs(cfg.tall || 18)];
+    for (let i = 0; i < 4; i++) { this.ball(2.73 + i * 2.887, 2.73); this.ball(141.27 - i * 2.887, 141.27); }
     for (const s of FIELD.solids) if (s.t === 'flower') this.flowers[s.n] = [[0, 4]];
     this.presses = this.o.presses.slice(); this.pressAt = 0; this.btn = null; this.edges = {};
     this.resolve(true); this.rec(true);
@@ -726,9 +755,10 @@ class Sim {
   toLocal(px, py) { const c = Math.cos(this.h), s = Math.sin(this.h), dx = px - this.x, dy = py - this.y; return [dx * c + dy * s, -dx * s + dy * c]; }
   corners() { const c = this.c; return [this.toField(c.front, c.left), this.toField(c.front, -c.right), this.toField(-c.back, -c.right), this.toField(-c.back, c.left)]; }
   box() { const p = this.corners(), xs = p.map(q => q[0]), ys = p.map(q => q[1]); return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }; }
-  overlap(r) { // push-out vector if the robot overlaps the rectangle r
-    const P = this.corners(), c = Math.cos(this.h), s = Math.sin(this.h), R = [[r.x0, r.y0], [r.x1, r.y0], [r.x1, r.y1], [r.x0, r.y1]]; let best = null;
-    for (const [ax, ay] of [[1, 0], [0, 1], [c, s], [-s, c]]) {
+  overlap(r) { // push-out vector if the robot overlaps r, a rectangle or a convex outline (p)
+    const P = this.corners(), c = Math.cos(this.h), s = Math.sin(this.h), R = r.p || [[r.x0, r.y0], [r.x1, r.y0], [r.x1, r.y1], [r.x0, r.y1]]; let best = null;
+    const axes = [[c, s], [-s, c]]; for (let i = 0; i < R.length; i++) { const a = R[i], b = R[(i + 1) % R.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); axes.push([-(b[1] - a[1]) / L, (b[0] - a[0]) / L]); }
+    for (const [ax, ay] of axes) {
       let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;
       for (const p of P) { const d = p[0] * ax + p[1] * ay; a0 = Math.min(a0, d); a1 = Math.max(a1, d); }
       for (const p of R) { const d = p[0] * ax + p[1] * ay; b0 = Math.min(b0, d); b1 = Math.max(b1, d); }
@@ -738,7 +768,7 @@ class Sim {
     return best;
   }
   inZone(a) { return !!this.overlap(FIELD.zones[a]); }
-  onWall() { const b = this.box(); return b.x0 < 1.45 || b.y0 < 1.45 || b.x1 > 142.55 || b.y1 > 142.55; }
+  onWall() { const b = this.box(); return b.x0 < W0 + 0.15 || b.y0 < W0 + 0.15 || b.x1 > W1 - 0.15 || b.y1 > W1 - 0.15; }
   hit(name, sx, sy) { // stop the speed going into the thing we hit
     const L = Math.hypot(sx, sy) || 1, nx = sx / L, ny = sy / L, c = Math.cos(this.h), s = Math.sin(this.h);
     const vx = this.vf * c - this.vl * s, vy = this.vf * s + this.vl * c, vn = vx * nx + vy * ny;
@@ -749,11 +779,11 @@ class Sim {
   resolve(quiet) {
     for (let k = 0; k < 3; k++) {
       const b = this.box(); let dx = 0, dy = 0; const w = [];
-      if (b.x0 < 1.3) { dx = 1.3 - b.x0; w.push(['wred', 1, 0]); } if (b.x1 > 142.7) { dx = 142.7 - b.x1; w.push(['wblue', -1, 0]); }
-      if (b.y0 < 1.3) { dy = 1.3 - b.y0; w.push(['waudience', 0, 1]); } if (b.y1 > 142.7) { dy = 142.7 - b.y1; w.push(['wfar', 0, -1]); }
+      if (b.x0 < W0) { dx = W0 - b.x0; w.push(['wred', 1, 0]); } if (b.x1 > W1) { dx = W1 - b.x1; w.push(['wblue', -1, 0]); }
+      if (b.y0 < W0) { dy = W0 - b.y0; w.push(['waudience', 0, 1]); } if (b.y1 > W1) { dy = W1 - b.y1; w.push(['wfar', 0, -1]); }
       this.x += dx; this.y += dy; if (!quiet) for (const q of w) this.hit(...q);
       let any = w.length > 0;
-      for (const s of FIELD.solids) { const m = this.overlap(s); if (m) { this.x += m[0]; this.y += m[1]; any = true; if (!quiet) this.hit(s.n, m[0], m[1]); } }
+      for (const s of this.solids) { const m = this.overlap(s); if (m) { this.x += m[0]; this.y += m[1]; any = true; if (!quiet) this.hit(s.n, m[0], m[1]); } }
       if (!any) break;
     }
   }
@@ -806,10 +836,10 @@ class Sim {
       if (f < c.front + r && f > -c.back - r && l < c.left + r && l > -c.right - r) {
         if (inn && f > c.front - 1 && Math.abs(l) <= c.intakeW / 2 && this.held < c.holds) { if (this.pickT <= 0) { b.in = false; b.log.push([this.t, null]); this.held++; this.pickT = 0.15; this.ev('ball', `Picked up a POLLEN (holding ${this.held})`); } continue; }
         const opts = [[c.front + r - f, 1, 0], [f + c.back + r, -1, 0], [c.left + r - l, 0, 1], [l + c.right + r, 0, -1]].sort((p, q) => p[0] - q[0])[0];
-        const [nx, ny] = this.toField(f + opts[1] * opts[0], l + opts[2] * opts[0]); b.x = clamp(nx, 1.3 + r, 142.7 - r); b.y = clamp(ny, 1.3 + r, 142.7 - r); const L = b.log[b.log.length - 1]; if (this.t - L[0] > 0.02) b.log.push([this.t, b.x, b.y]);
+        const [nx, ny] = this.toField(f + opts[1] * opts[0], l + opts[2] * opts[0]); b.x = clamp(nx, W0 + r, W1 - r); b.y = clamp(ny, W0 + r, W1 - r); const L = b.log[b.log.length - 1]; if (this.t - L[0] > 0.02) b.log.push([this.t, b.x, b.y]);
       }
     }
-    if (inn && this.held < c.holds && this.flowerT <= 0) for (const s of FIELD.solids) if (s.t === 'flower') { const F = this.flowers[s.n], left = F[F.length - 1][1]; if (!left) continue; const [f, l] = this.toLocal(clamp((s.x0 + s.x1) / 2, 4, 140), clamp((s.y0 + s.y1) / 2, 4, 140)); if (Math.abs(l) < Math.max(1.8, c.intakeW / 2) && f > 0 && f < c.front + 6) { F.push([this.t, left - 1]); this.held++; this.flowerT = 0.4; this.ev('ball', `Took a POLLEN from the ${s.n} (holding ${this.held})`); } }
+    if (inn && this.held < c.holds && this.flowerT <= 0) for (const s of FIELD.solids) if (s.t === 'flower') { const F = this.flowers[s.n], left = F[F.length - 1][1]; if (!left) continue; const [f, l] = this.toLocal(...s.ball); if (Math.abs(l) < Math.max(1.8, c.intakeW / 2) && f > 0 && f < c.front + 3.5) { F.push([this.t, left - 1]); this.held++; this.flowerT = 0.4; this.ev('ball', `Took a POLLEN from the ${s.n} (holding ${this.held})`); } }
     this.maxHeld = Math.max(this.maxHeld, this.held);
     if (feed < -0.1 && this.held > 0 && this.outT <= 0) { this.held--; this.outT = 0.3; const [bx, by] = this.toField(c.front + 3, 0); this.ball(clamp(bx, 3, 141), clamp(by, 3, 141)); this.ev('ball', `Pushed a POLLEN out the front (holding ${this.held})`); }
     if (inn && gateOpen && this.held > 0 && this.fly > 0.3) { this.feedT += dt * Math.min(1, feed * 1.5); if (this.feedT > 0.22) { this.feedT = 0; this.fire(); } } else if (!inn) this.feedT = 0;
@@ -818,7 +848,7 @@ class Sim {
     this.held--; for (const n in this.motors) if (this.motors[n].role === 'shoot') this.motors[n].vel *= 0.84;
     const a = this.o.alliance, H = this.hive[a], ty = 72 + H.up * FIELD.cellY, tx = FIELD.hiveX[a]; let ang = this.h; const tm = this.motors[this.c.turret]; if (tm) ang += tm.ticks / this.c.turretTpd * Math.PI / 180;
     const dx = tx - this.x, dy = ty - this.y, d = Math.hypot(dx, dy), miss = Math.abs(dx * Math.sin(ang) - dy * Math.cos(ang)), ahead = dx * Math.cos(ang) + dy * Math.sin(ang) > 0;
-    const own = (this.y - 72) * H.up > FIELD.cellY; const side = H.up < 0 ? 'audience' : 'far';
+    const own = (this.y - 72) * H.up > FIELD.cellEnd; const side = H.up < 0 ? 'audience' : 'far';
     let why = !own ? `the ${side}-side CELL is up, and the robot is not on that side` : !ahead ? 'it is facing away from the HIVE' : miss > 8.5 ? `it is aimed ${miss.toFixed(0)} in to the side of the CELL` : d > 90 ? `it is ${d.toFixed(0)} in away` : null;
     this.shots.push({ t: this.t, x: this.x, y: this.y, a: ang, d: why ? Math.min(d, 60) : d, ok: !why });
     if (why) this.ev('miss', 'Shot misses: ' + why, { x: this.x, y: this.y });
@@ -1023,7 +1053,7 @@ function makeSDK($, compiled, files) {
   const p3 = f => { const x = f ? -Math.sin(f.tx * -D2R) * f.d : $.x - 72, y = f ? -38 : $.y - 72, z = f ? f.d : 0; return { getPosition: () => ({ x: x * 0.0254, y: y * 0.0254, z: z * 0.0254, unit: DU.METER, toUnit(u) { return { x: x / u.k, y: y / u.k, z: z / u.k, unit: u }; } }), getOrientation: () => new S.YawPitchRollAngles(AU.RADIANS, $.h, 0, 0) }; };
   S.Limelight3A = class { }; S.LLResult = LLR; S.LLResultTypes = { FiducialResult: class { }, ColorResult: class { }, DetectorResult: class { } }; quiet('LLStatus', 'LLFieldMap', 'Pose3D', 'Position');
 
-  class Dist { constructor() { this.$is = ['DistanceSensor', 'Rev2mDistanceSensor', 'ColorSensor', 'NormalizedColorSensor', 'RevColorSensorV3', 'ColorRangeSensor', 'HardwareDevice']; } getDistance(u) { const [px, py] = $.toField($.c.front, 0), c = Math.cos($.h), s = Math.sin($.h); let d = 1e9; if (c > 1e-6) d = Math.min(d, (142.7 - px) / c); if (c < -1e-6) d = Math.min(d, (1.3 - px) / c); if (s > 1e-6) d = Math.min(d, (142.7 - py) / s); if (s < -1e-6) d = Math.min(d, (1.3 - py) / s); return Math.min(Math.max(0, d), 322) / u.k; } red() { return 0; } green() { return 0; } blue() { return 0; } alpha() { return 0; } argb() { return 0; } setGain() { } getGain() { return 1; } getNormalizedColors() { return { red: 0, green: 0, blue: 0, alpha: 0, toColor: () => 0 }; } enableLed() { } close() { } }
+  class Dist { constructor() { this.$is = ['DistanceSensor', 'Rev2mDistanceSensor', 'ColorSensor', 'NormalizedColorSensor', 'RevColorSensorV3', 'ColorRangeSensor', 'HardwareDevice']; } getDistance(u) { const [px, py] = $.toField($.c.front, 0), c = Math.cos($.h), s = Math.sin($.h); let d = 1e9; if (c > 1e-6) d = Math.min(d, (W1 - px) / c); if (c < -1e-6) d = Math.min(d, (W0 - px) / c); if (s > 1e-6) d = Math.min(d, (W1 - py) / s); if (s < -1e-6) d = Math.min(d, (W0 - py) / s); return Math.min(Math.max(0, d), 322) / u.k; } red() { return 0; } green() { return 0; } blue() { return 0; } alpha() { return 0; } argb() { return 0; } setGain() { } getGain() { return 1; } getNormalizedColors() { return { red: 0, green: 0, blue: 0, alpha: 0, toColor: () => 0 }; } enableLed() { } close() { } }
   for (const n of ['DistanceSensor', 'Rev2mDistanceSensor', 'ColorSensor', 'NormalizedColorSensor', 'RevColorSensorV3', 'ColorRangeSensor', 'NormalizedRGBA', 'HardwareDevice', 'VoltageSensor', 'DigitalChannel', 'AnalogInput', 'TouchSensor']) S[n] = class { }; S.DigitalChannel.Mode = En('Mode', 'INPUT', 'OUTPUT'); S.LynxModule = class { }; S.LynxModule.BulkCachingMode = En('BulkCachingMode', 'OFF', 'MANUAL', 'AUTO');
   const volt = { getVoltage: () => 12.5, getDeviceName: () => 'Control Hub', $is: ['VoltageSensor'] }, hub = { setBulkCachingMode() { }, clearBulkCache() { }, getInputVoltage: () => 12.5, getCurrent: () => 3, isParent: () => true, isNotResponding: () => false, getModuleAddress: () => 173, getSerialNumber: () => 'sim', setConstant() { }, $is: ['LynxModule'] };
   const dev = {}; const mk = (t, n) => {
@@ -1242,17 +1272,18 @@ const EXAMPLES=[{"name":"PedroShootPark.java","text":"package org.firstinspires.
 const $id=i=>document.getElementById(i),ctx=$id('field').getContext('2d'),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),R2D=180/Math.PI;
 const pic=new Image();pic.onload=()=>draw();pic.src=PIC;
 const KEY='biobuzz-auto-sim';let S0={};try{S0=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
-const st=Object.assign({files:[EXAMPLES[0]],cur:0,op:'',al:'red',robot:'main',cfg:{},map:{},presses:'',start:null,tab:'code'},S0);
+const st=Object.assign({files:[],cur:0,op:'',al:'red',robot:'main',cfg:{},map:{},presses:'',start:null,tab:'res'},S0);
 let res=null,t=0,playing=false,running=false,stale=false,drag=null,hover=null,busy=0;
+const empty=()=>st.files.every(f=>!f.text.trim());let pasting=false;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const cfg=()=>({...ROBOTS[st.robot],...st.cfg,map:st.map});
-const wallStart=()=>{const c=cfg();return st.al==='red'?{x:59.25,y:1.3+c.back,h:Math.PI/2}:{x:84.75,y:142.7-c.back,h:-Math.PI/2}};
+const wallStart=()=>{const c=cfg();return st.al==='red'?{x:59.25,y:W0+c.back,h:Math.PI/2}:{x:84.75,y:W1-c.back,h:-Math.PI/2}};
 const startP=()=>st.start||wallStart();
 
 /* files */
 const strip=s=>s.replace(/\/\*[\s\S]*?\*\//g,' ').replace(/\/\/[^\n]*/g,' ');
 function ops(){const o=[];for(const f of st.files){const s=strip(f.text),re=/@(Autonomous|TeleOp)\b([\s\S]*?)\bclass\s+(\w+)/g;let m;while(m=re.exec(s)){const n=/name\s*=\s*"([^"]*)"/.exec(m[2]);o.push({cls:m[3],name:n?n[1]:m[3],auto:m[1]==='Autonomous',off:/@Disabled/.test(m[2])})}}return o.sort((a,b)=>(b.auto-a.auto)||(a.off-b.off))}
-function drawOps(){const o=ops();if(!o.some(q=>q.cls===st.op))st.op=o[0]?o[0].cls:'';$id('op').innerHTML=o.length?o.map(q=>`<option value="${q.cls}"${q.cls===st.op?' selected':''}>${esc(q.name)}${q.auto?'':' (TeleOp)'}</option>`).join(''):'<option value="">No auto in the code yet</option>'}
+function drawOps(){const o=ops();if(!o.some(q=>q.cls===st.op))st.op=o[0]?o[0].cls:'';$id('op').innerHTML=o.length?o.map(q=>`<option value="${q.cls}"${q.cls===st.op?' selected':''}>${esc(q.name)}${q.auto?'':' (TeleOp)'}</option>`).join(''):'';$id('op').style.display=o.length>1?'':'none'}
 function drawFiles(){st.cur=Math.min(st.cur,st.files.length-1);if(st.cur<0){st.files=[{name:'MyAuto.java',text:''}];st.cur=0}$id('files').innerHTML=st.files.map((f,i)=>`<span class="${i===st.cur?'on':''}"><button data-i="${i}">${esc(f.name)}</button><button class="x" data-x="${i}" aria-label="Remove ${esc(f.name)}">&times;</button></span>`).join('');$id('ta').value=st.files[st.cur].text;gutter();drawOps();$id('ta').scrollTop=0;sync();mark()}
 let nl=0;function gutter(){const n=$id('ta').value.split('\n').length;if(n!==nl){nl=n;$id('gut').textContent=Array.from({length:n},(_,i)=>i+1).join('\n')}}
 function sync(){$id('gut').style.transform=`translateY(${-$id('ta').scrollTop}px)`;placeHl()}
@@ -1262,29 +1293,33 @@ $id('files').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.da
 $id('ta').oninput=()=>{const f=st.files[st.cur];f.text=$id('ta').value;const m=/public\s+(?:final\s+|abstract\s+)*class\s+(\w+)/.exec(strip(f.text));if(m&&f.name!==m[1]+'.java'){f.name=m[1]+'.java';const b=$id('files').querySelector(`[data-i="${st.cur}"]`);b.textContent=f.name}gutter();drawOps();changed();save()};
 $id('ta').onscroll=sync;$id('ta').onkeydown=e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();document.execCommand('insertText',false,'    ')}};
 function changed(){stale=true;mark();$id('run').textContent='Run auto'}
-async function addFiles(list){let a=[];for(const f of list){const p=f.webkitRelativePath||f.path_||f.name;if(!f.name.endsWith('.java')||/external[\\/]samples|[\\/]build[\\/]|[\\/]test[\\/]/.test(p))continue;a.push({name:f.name,text:(await f.text()).replace(/\r\n?/g,'\n')})}if(!a.length){show('res');$id('out').innerHTML='<div class="err"><b>No .java files found</b><p>Pick the files or the folder that holds your OpModes, usually TeamCode/src/main/java.</p></div>';return}if(st.files.every(f=>!f.text.trim()||EXAMPLES.some(x=>x.text===f.text)))st.files=[];for(const f of a){const i=st.files.findIndex(q=>q.name===f.name);if(i>=0)st.files[i]=f;else st.files.push(f)}const au=st.files.findIndex(f=>/@Autonomous/.test(strip(f.text)));st.cur=Math.max(0,au);st.op='';changed();drawFiles();show('code');save()}
-$id('addf').onclick=()=>$id('fi').click();$id('addd').onclick=()=>$id('di').click();for(const i of['fi','di'])$id(i).onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
-$id('paste').onclick=()=>{st.files.push({name:'NewFile'+(st.files.length+1)+'.java',text:''});st.cur=st.files.length-1;drawFiles();$id('ta').focus();save()};
-$id('ex').innerHTML+=EXAMPLES.map((e,i)=>`<option value="${i}">${esc(/name = "Example: ([^"]*)"/.exec(e.text)[1])}</option>`).join('');
-$id('ex').onchange=e=>{const x=EXAMPLES[e.target.value];e.target.value='';if(!x)return;const i=st.files.findIndex(f=>f.name===x.name);if(st.files.every(f=>!f.text.trim()||EXAMPLES.some(q=>q.text===f.text)))st.files=[{...x}];else if(i>=0)st.files[i]={...x};else st.files.push({...x});st.cur=Math.max(0,st.files.findIndex(f=>f.name===x.name));st.op=x.name.replace('.java','');changed();drawFiles();save();run()};
+async function addFiles(list){let a=[];for(const f of list){const p=f.webkitRelativePath||f.path_||f.name;if(!f.name.endsWith('.java')||/external[\\/]samples|[\\/]build[\\/]|[\\/]test[\\/]/.test(p))continue;a.push({name:f.name,text:(await f.text()).replace(/\r\n?/g,'\n')})}if(!a.length){show('res');if(empty()){alert('No .java files found there. Pick your auto files, or the TeamCode folder.');return}$id('out').innerHTML='<div class="err"><b>No .java files found</b><p>Pick the files or the folder that holds your OpModes, usually TeamCode/src/main/java.</p></div>';return}if(st.files.every(f=>!f.text.trim()||EXAMPLES.some(x=>x.text===f.text)))st.files=[];for(const f of a){const i=st.files.findIndex(q=>q.name===f.name);if(i>=0)st.files[i]=f;else st.files.push(f)}const au=st.files.findIndex(f=>/@Autonomous/.test(strip(f.text)));st.cur=Math.max(0,au);st.op='';pasting=false;changed();drawFiles();save();if(ops().length)run();else{show('res');$id('out').innerHTML='<div class="err"><b>No auto found in these files</b><p>Add the file that has @Autonomous above its class.</p></div>'}}
+$id('addf').onclick=$id('more').onclick=()=>$id('fi').click();$id('addd').onclick=()=>$id('di').click();for(const i of['fi','di'])$id(i).onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
+const newFile=()=>{if(!empty()||!st.files.length)st.files.push({name:'NewFile'+(st.files.length+1)+'.java',text:''});st.cur=st.files.length-1;pasting=true;drawFiles();show('code');$id('ta').focus();save()};$id('paste').onclick=$id('newf').onclick=newFile;
+$id('over').onclick=()=>{if(!empty()&&!confirm('Remove all code from the simulator? Your own files are not touched.'))return;play(false);st.files=[];st.cur=0;st.op='';st.start=null;st.map={};res=null;pasting=false;t=0;drawFiles();inputs();results();marks();seek(0);show('res');save()};
+const EXD=['Shoots 4 balls, then parks','Drives with odometry only','Pedro Pathing 3'];
+$id('exs').innerHTML=EXAMPLES.map((e,i)=>`<button data-i="${i}"><b>${['Shoot and park','Leave and park','Lap up the red side'][i]}</b><span>${EXD[i]}</span></button>`).join('');
+$id('exs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=EXAMPLES[b.dataset.i];alli('red');st.start=null;st.files=[{...x}];st.cur=0;st.op=x.name.replace('.java','');changed();inputs();drawFiles();save();run()};
 addEventListener('dragover',e=>{e.preventDefault();$id('drop').style.display='grid'});addEventListener('dragleave',e=>{if(!e.relatedTarget)$id('drop').style.display='none'});
 addEventListener('drop',async e=>{e.preventDefault();$id('drop').style.display='none';const out=[],walk=async n=>{if(n.isFile){const f=await new Promise((a,b)=>n.file(a,b));f.path_=n.fullPath;out.push(f)}else{const r=n.createReader();for(;;){const q=await new Promise((a,b)=>r.readEntries(a,b));if(!q.length)break;for(const x of q)await walk(x)}}};const ns=[...e.dataTransfer.items].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);for(const n of ns)await walk(n);addFiles(out)});
 
 /* running */
-async function run(){if(running)return;running=true;playing=false;$id('run').disabled=true;$id('run').textContent='Running';
+async function run(){if(running)return;if(empty()){show('res');return}pasting=false;running=true;playing=false;$id('run').disabled=true;$id('run').textContent='Running';
   try{res=await runOpMode(st.files.map(f=>({...f})),st.op,cfg(),startP(),{alliance:st.al,presses:st.presses.split(/[\s,]+/).filter(Boolean)},p=>{$id('run').textContent='Running '+Math.round(p*100)+'%';return new Promise(r=>setTimeout(r))})}
   catch(e){console.error(e);res={error:{msg:'The simulator itself had a problem: '+e.message,when:'running'}}}
   running=false;stale=false;$id('run').disabled=false;$id('run').textContent='Run again';
-  if(res.sim){const s=res.sim,m=Object.values(s.motors),moved=s.trace.some(q=>Math.hypot(q[1]-s.trace[0][1],q[2]-s.trace[0][2])>.5||Math.abs(q[3]-s.trace[0][3])>.05);if(!moved&&!s.paths.length&&!res.error){const n=m.filter(q=>q.role.length===2).length;s.events.push({t:0,type:'warn',text:n?'The robot never moved. The code did not give the drive motors any power for long enough.':'The robot never moved, because no drive motors were recognised. Set them in the Robot tab.'})}s.events.sort((a,b)=>a.t-b.t);
+  if(res.sim){const s=res.sim,m=Object.values(s.motors),moved=s.trace.some(q=>Math.hypot(q[1]-s.trace[0][1],q[2]-s.trace[0][2])>.5||Math.abs(q[3]-s.trace[0][3])>.05);if(!moved&&!s.paths.length&&!res.error){const n=m.filter(q=>q.role.length===2).length;s.events.push({t:0,type:'warn',text:n?'The robot never moved. The code did not give the drive motors any power for long enough.':'The robot never moved, because no drive motors were recognised. Open Robot, then Motors, and pick them.'})}s.events.sort((a,b)=>a.t-b.t);
     if(s.startPose&&s.paths.length===0&&0)st.start=st.start;$id('seek').max=s.trace[s.trace.length-1][0].toFixed(2)}
   show('res');results();motors();marks();seek(0);if(res.sim&&!(res.error&&res.error.t<=0))play(true)}
 $id('run').onclick=run;
 function row(T){const a=res.sim.trace;let lo=0,hi=a.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(a[m][0]<=T)lo=m;else hi=m-1}return a[lo]}
 function pose(T){if(!res||!res.sim||stale&&t===0&&!playing){const p=startP();return[0,p.x,p.y,p.h,4,0]}const a=res.sim.trace,r=row(T),n=a[a.indexOf(r)+1];if(!n||n[0]-r[0]<1e-6)return r;const k=clamp((T-r[0])/(n[0]-r[0]),0,1);return[T,r[1]+(n[1]-r[1])*k,r[2]+(n[2]-r[2])*k,r[3]+(n[3]-r[3])*k,r[4],r[5]]}
 const BAD=['hit','wall','rule','warn','miss'];
-function results(){const o=$id('out');let h='';const e=res&&res.error;if(e)h+=`<div class="err"><b>${e.when==='running'?`Your code crashed${e.t>0?' at '+e.t.toFixed(1)+' s':' during INIT'}`:'The code cannot run yet'}</b><p>${esc(e.msg)}</p>${e.line?`<button class="gh" id="goto">Go to ${esc(e.file)}, line ${e.line}</button>`:''}</div>`;
-  if(res&&res.sim){const s=res.score,y=(b,a,c)=>`<li class="${b?'y':''}">${b?a:c}</li>`;h+=`<div class="lab">Auto points, estimated</div><div class="score"><strong>${s.total}</strong><ul>${y(s.leave,'Leave: 3','Leave: no')}${y(s.park,'Park in the LOADING ZONE: 5','Park in the LOADING ZONE: no')}${y(s.tips,`HIVE tips: ${s.tips} x 20`,'HIVE tips: none')}</ul></div><div class="lab">What happened</div><ul class="evs">${res.sim.events.map(v=>`<li><button data-at="${Math.max(0,v.t)}" class="${BAD.includes(v.type)?'bad':v.type}"><time>${v.t<=0?'INIT':v.t.toFixed(1)+' s'}</time><span>${esc(v.text)}</span></button></li>`).join('')||'<li class="note">Nothing special.</li>'}</ul>`}
-  else if(!e)h='<p class="note" style="margin-bottom:22px">Press Run auto. You will see the points, every shot and every wall hit here.</p>';o.innerHTML=h;if($id('goto'))$id('goto').onclick=()=>go(e.file,e.line)}
+const evl=(a)=>'<ul class="evs">'+a.map(v=>`<li><button data-at="${Math.max(0,v.t)}" class="${BAD.includes(v.type)?'bad':v.type}"><time>${v.t<=0?'INIT':v.t.toFixed(1)+' s'}</time><span>${esc(v.text)}</span></button></li>`).join('')+'</ul>';
+function results(){const o=$id('out');let h='';const e=res&&res.error;if(e)h+=`<div class="err"><b>${e.when==='running'?`Your code crashed${e.t>0?' at '+e.t.toFixed(1)+' s':' during INIT'}`:'The code cannot run yet'}</b><p>${esc(e.msg)}</p>${e.line?`<button class="pill" id="goto">Show me line ${e.line}</button>`:''}</div>`;
+  if(res&&res.sim){const s=res.score,y=(b,a,p)=>`<li class="${b?'y':''}"><i>${b?'✓':'–'}</i><span>${a}</span><b>${b?'+'+p:'0'}</b></li>`,ev=res.sim.events,bad=ev.filter(v=>BAD.includes(v.type)),ok=ev.filter(v=>!BAD.includes(v.type));
+    h+=`<div class="big"><strong>${s.total}</strong><span>auto points (estimate)</span></div><ul class="chk">${y(s.leave,'Left the wall',3)}${y(s.park,'Parked in the LOADING ZONE',5)}${y(s.tips,s.tips>1?`Tipped the HIVE ${s.tips} times`:'Tipped the HIVE',s.tips*20)}</ul>${bad.length?'<h3>Check these</h3>'+evl(bad):''}${ok.length?'<h3>What happened</h3>'+evl(ok):''}`}
+  else if(!e)h='<p class="note" style="margin-bottom:22px">Press Run auto to see the result.</p>';o.innerHTML=h;if($id('goto'))$id('goto').onclick=()=>go(e.file,e.line)}
 $id('out').onclick=e=>{const b=e.target.closest('[data-at]');if(b){play(false);seek(+b.dataset.at)}};
 function go(f,l){const i=st.files.findIndex(q=>q.name===f);if(i<0)return;st.cur=i;show('code');drawFiles();hlLine=l;$id('ta').scrollTop=Math.max(0,l*20-160);sync()}
 function marks(){$id('marks').innerHTML=res&&res.sim?res.sim.events.filter(e=>e.t>0&&e.type!=='info').map(e=>`<i style="left:${e.t/+$id('seek').max*100}%;background:${BAD.includes(e.type)?'var(--reds)':e.type==='ball'?'#6b7280':'#ffd24a'}"></i>`).join(''):''}
@@ -1293,7 +1328,7 @@ function marks(){$id('marks').innerHTML=res&&res.sim?res.sim.events.filter(e=>e.
 const IC={p:'<svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></svg>',s:'<svg viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg>'};
 let last=0;function play(b){if(b&&(!res||!res.sim)){run();return}if(b&&t>=+$id('seek').max-.05)t=0;playing=b;$id('play').innerHTML=b?IC.s:IC.p;$id('play').setAttribute('aria-label',b?'Pause':'Play');if(b){last=performance.now();requestAnimationFrame(frame)}}
 function frame(n){if(!playing)return;t+=clamp((n-last)/1e3,0,.1)*+$id('speed').value;last=n;const m=+$id('seek').max;if(t>=m){t=m;play(false)}seek(t,1);if(playing)requestAnimationFrame(frame)}
-let telI=-2;function seek(T,soft){t=T;$id('seek').value=T;const p=pose(T),c=cfg();$id('nt').textContent=T.toFixed(1)+' s';$id('nx').textContent=p[1].toFixed(1);$id('ny').textContent=p[2].toFixed(1);$id('nh').textContent=(wrapA(p[3])*R2D).toFixed(0)+'°';$id('nb').textContent=p[4];
+let telI=-2;function seek(T,soft){t=T;$id('seek').value=T;const p=pose(T),c=cfg();$id('nt').textContent=T.toFixed(1)+' s';$id('nx').textContent=p[1].toFixed(1)+', '+p[2].toFixed(1);$id('nh').textContent=(wrapA(p[3])*R2D).toFixed(0)+'°';$id('nb').textContent=p[4];
   if(res&&res.sim){const s=Object.create(res.sim);s.x=p[1];s.y=p[2];s.h=p[3];Object.defineProperty(s,'tips',{value:res.sim.tipLog.filter(q=>q[0]<=T).length});$id('np').textContent=s.score().total;const r=row(T);if(r[7]!==telI||!soft){telI=r[7];$id('tel').textContent=r[7]>=0?res.sim.tel[r[7]]:'No telemetry yet.'}for(const b of $id('out').querySelectorAll('[data-at]'))b.classList.toggle('future',+b.dataset.at>T+.01)}else{$id('np').textContent='0';$id('tel').textContent='No telemetry yet.'}
   if(st.tab==='code')mark();draw()}
 $id('play').onclick=()=>play(!playing);$id('seek').oninput=e=>{play(false);seek(+e.target.value)};
@@ -1303,22 +1338,29 @@ addEventListener('keydown',e=>{if(/^(TEXTAREA|INPUT|SELECT|BUTTON)$/.test(e.targ
 const RED='#ef4444',BLU='#4b8dfc';let U=5,W=0;
 const X=x=>x*U,Y=y=>(144-y)*U;
 function rr(x0,y0,x1,y1,r,f,s){ctx.beginPath();ctx.roundRect(X(x0),Y(y1),(x1-x0)*U,(y1-y0)*U,r*U);if(f){ctx.fillStyle=f;ctx.fill()}if(s){ctx.strokeStyle=s;ctx.stroke()}}
+function poly(P,f,s,w){ctx.beginPath();P.forEach((p,i)=>ctx[i?'lineTo':'moveTo'](X(p[0]),Y(p[1])));ctx.closePath();if(f){ctx.fillStyle=f;ctx.fill()}if(s){ctx.strokeStyle=s;ctx.lineWidth=(w||.3)*U;ctx.lineJoin='round';ctx.stroke()}}
+const rect=(x0,y0,x1,y1,f)=>{ctx.fillStyle=f;ctx.fillRect(X(x0),Y(y1),(x1-x0)*U,(y1-y0)*U)};
 function dot(x,y,r,f,s){ctx.beginPath();ctx.arc(X(x),Y(y),r*U,0,7);ctx.fillStyle=f;ctx.fill();if(s){ctx.strokeStyle=s;ctx.stroke()}}
 function txt(s,x,y,f,sz=2.6,a='center',rot=0){ctx.save();ctx.translate(X(x),Y(y));ctx.rotate(rot);ctx.fillStyle=f;ctx.font=`600 ${Math.max(9,sz*U)}px -apple-system,"Segoe UI",sans-serif`;ctx.textAlign=a;ctx.textBaseline='middle';ctx.fillText(s,0,0);ctx.restore()}
-function line(P,c,w,d){if(P.length<2)return;ctx.beginPath();P.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1])));ctx.strokeStyle=c;ctx.lineWidth=w*U;ctx.setLineDash(d?d.map(v=>v*U):[]);ctx.lineJoin=ctx.lineCap='round';ctx.stroke();ctx.setLineDash([])}
+function line(P,c,w,d){if(P.length<2)return;ctx.beginPath();P.forEach((p,i)=>i&&(d||Math.hypot(p[0]-P[i-1][0],p[1]-P[i-1][1])<6)?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1])));ctx.strokeStyle=c;ctx.lineWidth=w*U;ctx.setLineDash(d?d.map(v=>v*U):[]);ctx.lineJoin=ctx.lineCap='round';ctx.stroke();ctx.setLineDash([])}
 function draw(){if(!W)return;const s=res&&res.sim&&!stale?res.sim:null,p=pose(t),c=s?s.c:cfg();ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);ctx.clearRect(0,0,W,W);ctx.lineWidth=1;
   ctx.fillStyle='#1c1c21';ctx.fillRect(0,0,W,W);ctx.strokeStyle='rgba(255,255,255,.075)';ctx.lineWidth=1;for(const v of FIELD.seams){ctx.beginPath();ctx.moveTo(X(v),0);ctx.lineTo(X(v),W);ctx.moveTo(0,Y(v));ctx.lineTo(W,Y(v));ctx.stroke()}
   ctx.setLineDash([U*2,U*2]);ctx.strokeStyle='rgba(255,255,255,.22)';ctx.beginPath();ctx.moveTo(X(72),0);ctx.lineTo(X(72),W);ctx.stroke();ctx.setLineDash([]);
-  ctx.lineWidth=.6*U;for(const[a,col]of[['red',RED],['blue',BLU]]){const z=FIELD.zones[a],g=FIELD.gardens[a];rr(z.x0,z.y0,z.x1,z.y1,.4,col+'22',col);ctx.lineWidth=.3*U;rr(g.x0,g.y0,g.x1,g.y1,.3,col+'18',col+'aa');ctx.lineWidth=.6*U;txt('LOADING ZONE',(z.x0+z.x1)/2,(z.y0+z.y1)/2,'rgba(255,255,255,.7)',2,'center',-Math.PI/2)}
-  // hives
-  const hv={red:-1,blue:1};if(s)for(const q of s.tipLog)if(q[0]<=t)hv[q[1]]=q[2];
-  for(const[a,col]of[['red',RED],['blue',BLU]]){const x=FIELD.hiveX[a];rr(x-1,58,x+1,86,.5,'#3a3a42');for(const e of[-1,1]){const y=72+e*FIELD.cellY,up=hv[a]===e;ctx.beginPath();for(let i=0;i<6;i++){const g=i*Math.PI/3;ctx[i?'lineTo':'moveTo'](X(x+9.6*Math.cos(g)),Y(y+9.6*Math.sin(g)))}ctx.closePath();ctx.fillStyle=up?col+'55':'#26262c';ctx.fill();ctx.lineWidth=.5*U;ctx.strokeStyle=up?col:'rgba(255,255,255,.2)';ctx.stroke();txt(up?'UP':'down',x,y,up?'#fff':'rgba(255,255,255,.55)',2.6)}}
-  for(const o of FIELD.solids){if(o.t==='bar')rr(o.x0,o.y0,o.x1,o.y1,.4,'#8b8b95');else{const f=s?s.flowers[o.n].filter(q=>q[0]<=t).pop()[1]:4,x=clamp((o.x0+o.x1)/2,4.4,139.6),y=clamp((o.y0+o.y1)/2,4.4,139.6);dot(x,y,3.3,'#15803d','#4ade80');txt(f,x,y,'#fff',3)}}
-  // walls
-  ctx.fillStyle='#4a4a54';ctx.fillRect(0,0,W,1.3*U);ctx.fillRect(0,W-1.3*U,W,1.3*U);ctx.fillStyle=RED;ctx.fillRect(0,0,1.3*U,W);ctx.fillStyle=BLU;ctx.fillRect(W-1.3*U,0,1.3*U,W);
-  txt('AUDIENCE',72,3.4,'rgba(255,255,255,.5)',2);
+  const w0=FIELD.wall0,w1=FIELD.wall1,f0=FIELD.frame0,f1=FIELD.frame1;
+  for(const[a,col]of[['red',RED],['blue',BLU]]){const z=FIELD.zones[a],g=FIELD.gardens[a],red=a==='red',cx=(z.x0+z.x1)/2+(red?-.5:.5);rect(z.x0,z.y0,z.x1,z.y1,col+'1f');rect(z.x0,z.y0,z.x1,z.y0+1,col);rect(z.x0,z.y1-1,z.x1,z.y1,col);red?rect(z.x1-1,z.y0,z.x1,z.y1,col):rect(z.x0,z.y0,z.x0+1,z.y1,col);rect(g.x0,g.y0,g.x1,g.y1,col);if(W>420)txt('LOADING ZONE',cx,(z.y0+z.y1)/2,'rgba(255,255,255,.75)',1.9,'center',-Math.PI/2)}
+  // HIVE frame, legs, top bar
+  const sol=[...FIELD.solids,...hiveLegs(40)];for(const o of sol)if(o.t==='leg')poly(o.p,'#5d5d68');for(const o of FIELD.solids)if(o.t==='bar')rect(o.x0,o.y0,o.x1,o.y1,'#9a9aa5');rect(FIELD.topBar[0],71.5,FIELD.topBar[1],72.5,'#5d5d68');
+  // CELLs: the raised one is bright and shows its opening
+  const hv={red:-1,blue:1},tip={};if(s)for(const q of s.tipLog)if(q[0]<=t){hv[q[1]]=q[2];tip[q[1]]=1}
+  for(const[a,col]of[['red',RED],['blue',BLU]]){const x=FIELD.hiveX[a],m=(P,e)=>P.map(([dx,d])=>[x+dx,72+e*d]);rect(x-.5,64,x+.5,80,col);for(const e of[-hv[a],hv[a]]){const up=hv[a]===e;poly(m(up?FIELD.cellUp:FIELD.cellDown,e),up?(a==='red'?'#8f2a2f':'#274f96'):(a==='red'?'#3d2023':'#1f2b42'),up?col:col+'66',.35);poly(m(up?FIELD.cellUpOpen:FIELD.cellDownBack,e),up?col:'#00000040',up?'#fff':col+'44',up?.3:.2);
+    if(up&&!tip[a])for(const d of FIELD.nectar)dot(x+(a==='red'?-d:d),72+e*FIELD.nectarY,FIELD.nectarR,a==='red'?'#ff7b84':'#86b4ff');if(W>420)txt(up?'UP':'down',x+(up?0:0),72+e*(up?16.6:18.2),up?'#fff':'rgba(255,255,255,.55)',2.2)}}
+  // FLOWERs, with the number of POLLEN left
+  for(const o of FIELD.solids)if(o.t==='flower'){const n=s?s.flowers[o.n].filter(q=>q[0]<=t).pop()[1]:4;poly(o.p,'#1f7a43','#4ade80',.25);if(n)dot(o.ball[0],o.ball[1],FIELD.ballR,'#facc15');const[bx,by]=o.ball,cx=bx<20?8.6:bx>124?135.4:bx,cy=by<20?8.6:by>124?135.4:by;txt('x'+n,cx,cy,'rgba(255,255,255,.8)',2.2)}
+  // walls: red and blue only show whose side it is
+  const frame='#6b6b76';rect(0,0,144,f0,'#000');rect(0,f1,144,144,'#000');rect(0,0,f0,144,'#000');rect(f1,0,144,144,'#000');rect(f0,f0,f1,w0,frame);rect(f0,w1,f1,f1,frame);rect(f0,f0,w0,f1,RED);rect(w1,f0,f1,f1,BLU);
+  txt('AUDIENCE',72,3.6,'rgba(255,255,255,.5)',2);
   // balls
-  if(s){for(const b of s.balls){let q=null;for(const l of b.log){if(l[0]>t)break;q=l}if(q&&q[1]!==null)dot(q[1],q[2],FIELD.ballR,'#facc15')}}else for(let i=0;i<4;i++){dot(2.7+i*2.85,2.7,1.4,'#facc15');dot(141.3-i*2.85,141.3,1.4,'#facc15')}
+  if(s){for(const b of s.balls){let q=null;for(const l of b.log){if(l[0]>t)break;q=l}if(q&&q[1]!==null)dot(q[1],q[2],FIELD.ballR,'#facc15')}}else for(let i=0;i<4;i++){dot(2.73+i*2.887,2.73,1.4,'#facc15');dot(141.27-i*2.887,141.27,1.4,'#facc15')}
   // paths, trail, shots
   if(s){for(const q of s.paths){const on=q.t<=t;line(q.pts,on?'rgba(255,255,255,.55)':'rgba(255,255,255,.22)',.35,[1.4,1.4])}const T=[];for(const r of s.trace){if(r[0]>t)break;T.push(r.slice(1,3))}T.push([p[1],p[2]]);line(T,'#ff3b4e',.7);
     for(const q of s.shots){const k=(t-q.t)/.6;if(k<0)continue;const ex=q.x+Math.cos(q.a)*q.d,ey=q.y+Math.sin(q.a)*q.d;if(k<1)dot(q.x+(ex-q.x)*k,q.y+(ey-q.y)*k,1.4*(1+Math.sin(k*Math.PI)*.7),'#facc15');else if(k<4)line([[q.x,q.y],[ex,ey]],`rgba(250,204,21,${.4*(1-(k-1)/3)})`,.25)}
@@ -1337,13 +1379,13 @@ $id('field').onpointerup=()=>{if(drag&&drag[3]){save();changed()}drag=null};$id(
 /* robot tab */
 function inputs(){const p=startP();$id('sx').value=+p.x.toFixed(1);$id('sy').value=+p.y.toFixed(1);$id('sh').value=Math.round(wrapA(p.h)*R2D)}
 for(const i of['sx','sy','sh'])$id(i).onchange=()=>{place(+$id('sx').value,+$id('sy').value,+$id('sh').value/R2D);changed();save()};$id('sreset').onclick=()=>{st.start=null;const p=startP();place(p.x,p.y,p.h);st.start=null;changed();save()};
-const CF=[['front','Center to front (in)'],['back','Center to back (in)'],['left','Center to left (in)'],['right','Center to right (in)'],['vf','Top speed forward (in/s)'],['vs','Top speed sideways (in/s)'],['tpi','Drive encoder ticks per inch'],['intakeW','Intake width (in)'],['holds','Balls it can hold'],['loop','Time per loop (ms)'],['turret','Turret motor name (if any)','text'],['camFlip','Limelight mounted','flip']];
-function robotTab(){const c=cfg();$id('cfg').innerHTML=`<label>Robot<select id="rb">${Object.entries(ROBOTS).map(([k,v])=>`<option value="${k}"${k===st.robot?' selected':''}>${v.name}</option>`).join('')}</select></label>`+CF.map(([k,n,ty])=>`<label>${n}${ty==='flip'?`<select data-k="${k}"><option value="">Upright</option><option value="1"${c[k]?' selected':''}>Upside down</option></select>`:`<input data-k="${k}" type="${ty||'number'}" step="any" value="${esc(c[k])}">`}</label>`).join('')+`<label>Buttons pressed in INIT<input type="text" id="pr" placeholder="dpad_up, a" value="${esc(st.presses)}"></label>`;
+const CF=[['vf','Top speed forward (in/s)'],['vs','Top speed sideways (in/s)'],['front','Center to front (in)'],['back','Center to back (in)'],['left','Center to left (in)'],['right','Center to right (in)'],['tall','Robot height (in)'],['tpi','Drive encoder ticks per inch'],['intakeW','Intake width (in)'],['holds','Balls it can hold'],['loop','Time per loop (ms)'],['turret','Turret motor name (if any)','text'],['camFlip','Limelight mounted','flip']];
+function robotTab(){const c=cfg(),fld=([k,n,ty])=>`<label>${n}${ty==='flip'?`<select data-k="${k}"><option value="">Upright</option><option value="1"${c[k]?' selected':''}>Upside down</option></select>`:`<input data-k="${k}" type="${ty||'number'}" step="any" value="${esc(c[k])}">`}</label>`;$id('cfg').innerHTML=`<label>Robot<select id="rb">${Object.entries(ROBOTS).map(([k,v])=>`<option value="${k}"${k===st.robot?' selected':''}>${v.name}</option>`).join('')}</select></label>`+CF.slice(0,2).map(fld).join('');$id('cfg2').innerHTML=CF.slice(2).map(fld).join('')+`<label>Buttons pressed in INIT<input type="text" id="pr" placeholder="dpad_up, a" value="${esc(st.presses)}"></label>`;
   $id('rb').onchange=e=>{st.robot=e.target.value;st.cfg={};st.start=null;robotTab();inputs();changed();seek(0);save()};$id('pr').onchange=e=>{st.presses=e.target.value;changed();save()};
-  for(const i of $id('cfg').querySelectorAll('[data-k]'))i.onchange=()=>{const k=i.dataset.k;if(k==='turret')st.cfg[k]=i.value.trim();else if(k==='camFlip')st.cfg[k]=!!i.value;else{const v=+i.value;if(!(v>0)){i.value=cfg()[k];return}st.cfg[k]=v}changed();inputs();draw();save()}}
+  for(const i of $id('p-bot').querySelectorAll('[data-k]'))i.onchange=()=>{const k=i.dataset.k;if(k==='turret')st.cfg[k]=i.value.trim();else if(k==='camFlip')st.cfg[k]=!!i.value;else{const v=+i.value;if(!(v>0)){i.value=cfg()[k];return}st.cfg[k]=v}changed();inputs();draw();save()}}
 const ROLE={fl:'Front left wheel',fr:'Front right wheel',bl:'Back left wheel',br:'Back right wheel',shoot:'Shooter',feed:'Intake or feeder',other:'Something else'};
 function motors(){const m=res&&res.sim?Object.values(res.sim.motors):[];if(!res||!res.sim)return;$id('mnote').textContent=m.length?'Guessed from the names in your code. Change any that are wrong, then run again.':'This auto uses no motors directly (Pedro drives the wheels).';$id('mot').innerHTML=m.map(q=>`<label>${esc(q.n)}<select data-m="${esc(q.n)}">${Object.entries(ROLE).map(([k,n])=>`<option value="${k}"${k===q.role?' selected':''}>${n}</option>`).join('')}</select></label>`).join('');for(const s of $id('mot').querySelectorAll('select'))s.onchange=()=>{st.map[s.dataset.m]=s.value;changed();save()}}
-function show(n){st.tab=n;for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.t===n);for(const k of['code','res','bot'])$id('p-'+k).hidden=k!==n;if(n==='code')mark();save()}
+function show(n){if(n==='go')n='res';st.tab=n;const first=empty()&&!pasting&&n!=='bot';document.body.classList.toggle('first',first);$id('p-go').hidden=!first;$id('tabs').hidden=first;$id('tabs').style.display=first?'none':'';$id('run').style.display=first?'none':'';for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.t===n);for(const k of['code','res','bot'])$id('p-'+k).hidden=first||k!==n;if(n==='code')mark();save()}
 document.querySelector('.tabs').onclick=e=>{if(e.target.dataset.t)show(e.target.dataset.t)};
 function alli(a){st.al=a;for(const k of['red','blue'])$id(k).setAttribute('aria-pressed',k===a)}for(const k of['red','blue'])$id(k).onclick=()=>{alli(k);st.start=null;stale=true;t=0;play(false);inputs();seek(0);changed();save()};
 $id('op').onchange=e=>{st.op=e.target.value;changed();save()};

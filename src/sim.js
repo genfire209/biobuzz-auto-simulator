@@ -1,23 +1,38 @@
 // The simulated field, robot and match clock. Units: inches, seconds, radians.
 // Field frame (same as Pedro Pathing): origin at the audience-side corner by the red
 // alliance, x to the right, y away from the audience, heading 0 = +x, counterclockwise +.
+// Every number here was measured in the official field CAD (AndyMark am-5850, Field.step).
+const W0 = 1.33, W1 = 142.67; // inside faces of the wall panels
+// a FLOWER seen from above: distance from the wall side of the field, and sideways from its middle
+const FLOWER = [[W0, -3.34], [2.4, -3.34], [3, -2.97], [4.6, -2.97], [6.37, -2], [6.37, 2], [4.6, 2.97], [3, 2.97], [2.4, 3.34], [W0, 3.34]];
+const flower = (n, side, mid) => { const p = FLOWER.map(([d, q]) => side === 'red' ? [d, mid + q] : side === 'blue' ? [144 - d, mid + q] : side === 'far' ? [mid + q, 144 - d] : [mid + q, d]); return { n, t: 'flower', p, ball: side === 'red' ? [3.96, mid] : side === 'blue' ? [140.04, mid] : side === 'far' ? [mid, 140.04] : [mid, 3.96] }; };
 const FIELD = {
-  // Official field CAD (am-5850) and Competition Manual TU15.
-  wall0: 1.3, wall1: 142.7, seams: [25, 48.5, 72, 95.5, 119],
+  wall0: W0, wall1: W1, frame0: 0.35, frame1: 143.65, seams: [25, 48.5, 72, 95.5, 119],
   solids: [
-    { n: 'HIVE frame (red side)', x0: 47.3, x1: 49.3, y0: 52.5, y1: 91.5, t: 'bar' },
-    { n: 'HIVE frame (blue side)', x0: 94.7, x1: 96.7, y0: 52.5, y1: 91.5, t: 'bar' },
-    { n: 'FLOWER on the red wall', x0: 0, x1: 7.6, y0: 45.3, y1: 51.9, t: 'flower' },
-    { n: 'FLOWER on the far wall', x0: 45.3, x1: 51.9, y0: 136.4, y1: 144, t: 'flower' },
-    { n: 'FLOWER on the blue wall', x0: 136.4, x1: 144, y0: 92.1, y1: 98.7, t: 'flower' },
-    { n: 'FLOWER on the audience wall', x0: 92.1, x1: 98.7, y0: 0, y1: 7.6, t: 'flower' }],
-  zones: { red: { x0: 1.3, x1: 12.9, y0: 95.5, y1: 119 }, blue: { x0: 131.1, x1: 142.7, y0: 25, y1: 48.5 } },
-  gardens: { red: { x0: 1.9, x1: 24.6, y0: 1.3, y1: 3.3 }, blue: { x0: 119.4, x1: 142.1, y0: 140.7, y1: 142.7 } },
-  hiveX: { red: 59.25, blue: 84.75 }, cellY: 14, ballR: 1.4
+    { n: 'HIVE frame (red side)', x0: 47.27, x1: 49.25, y0: 52.53, y1: 91.47, t: 'bar' },
+    { n: 'HIVE frame (blue side)', x0: 94.75, x1: 96.73, y0: 52.53, y1: 91.47, t: 'bar' },
+    flower('FLOWER on the red wall', 'red', 48.6), flower('FLOWER on the far wall', 'far', 48.6), flower('FLOWER on the blue wall', 'blue', 95.4), flower('FLOWER on the audience wall', 'audience', 95.4)],
+  // LOADING ZONEs and GARDENs include their 1 in tape lines
+  zones: { red: { x0: W0, x1: 12.9, y0: 95.91, y1: 118.6 }, blue: { x0: 131.1, x1: W1, y0: 25.4, y1: 48.09 } },
+  gardens: { red: { x0: 1.9, x1: 24.59, y0: 1.9, y1: 3.9 }, blue: { x0: 119.41, x1: 142.1, y0: 140.1, y1: 142.1 } },
+  // CELLs from above: [sideways from the HIVE's middle, distance from the field's middle line]
+  cellUp: [[-10.5, 19.4], [-10.5, 5.1], [0, 1.63], [10.5, 5.1], [10.5, 19.4]], cellUpOpen: [[-10.5, 19.4], [-10.5, 14.9], [0, 12], [10.5, 14.9], [10.5, 19.4]],
+  cellDown: [[-10.5, 7.4], [-10.5, 22], [0, 25.13], [10.5, 22], [10.5, 7.4]], cellDownBack: [[-10.5, 7.4], [-10.5, 11.4], [0, 14.7], [10.5, 11.4], [10.5, 7.4]],
+  nectar: [1.02, 4.63, 8.25], nectarY: 9.5, nectarR: 1.8, topBar: [60.01, 84.01],
+  hiveX: { red: 59.26, blue: 84.76 }, cellY: 16.4, cellEnd: 19.4, ballR: 1.4
 };
+// The four legs lean in from the ends of the frame up to the pivot. Only the part below the robot's height is in its way.
+function hiveLegs(tall) {
+  const z = Math.min(tall, 40), out = [];
+  for (const sx of [1, -1]) for (const sy of [1, -1]) {
+    const ax = 48.35, ay = 53.5, bx = ax + 0.278 * (z - 1), by = ay + 0.449 * (z - 1), L = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / L * 0.55, ny = (bx - ax) / L * 0.55;
+    out.push({ n: `HIVE leg (${sx > 0 ? 'red' : 'blue'} side)`, t: 'leg', p: [[ax + nx, ay + ny], [bx + nx, by + ny], [bx - nx, by - ny], [ax - nx, ay - ny]].map(([x, y]) => [sx > 0 ? x : 144 - x, sy > 0 ? y : 144 - y]) });
+  }
+  return out;
+}
 const ROBOTS = {
-  main: { name: 'Our robot (from the CAD)', front: 8.06, back: 6.07, left: 6.89, right: 6.89, intakeW: 3.4, vf: 70, vs: 55, tpi: 30.3, wx: 3.7, wy: 5.32, holds: 4, turret: '', turretTpd: 6.27, loop: 15, camFlip: false, pic: true },
-  box: { name: 'Plain 18 x 18 robot', front: 9, back: 9, left: 9, right: 9, intakeW: 12, vf: 60, vs: 48, tpi: 41.8, wx: 6.5, wy: 7, holds: 4, turret: '', turretTpd: 6.27, loop: 15, camFlip: false }
+  main: { name: 'Our robot (from the CAD)', front: 8.06, back: 6.07, left: 6.89, right: 6.89, intakeW: 3.4, vf: 70, vs: 55, tpi: 30.3, wx: 3.7, wy: 5.32, holds: 4, turret: '', turretTpd: 6.27, loop: 15, tall: 18, camFlip: false, pic: true },
+  box: { name: 'Plain 18 x 18 robot', front: 9, back: 9, left: 9, right: 9, intakeW: 12, vf: 60, vs: 48, tpi: 41.8, wx: 6.5, wy: 7, holds: 4, turret: '', turretTpd: 6.27, loop: 15, tall: 18, camFlip: false }
 };
 const wrapA = a => { a = (a + Math.PI) % (2 * Math.PI); if (a < 0) a += 2 * Math.PI; return a - Math.PI; };
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -32,8 +47,8 @@ class Sim {
     this.balls = []; this.flowers = {}; this.trace = []; this.tel = []; this.telNow = -1; this.events = []; this.paths = []; this.shots = []; this.warned = new Set(); this.touch = {};
     this.fly = 0; this.feedT = 0; this.pickT = 0; this.flowerT = 0; this.gate0 = {}; this.lastRec = -1; this.tips = 0; this.tipLog = []; this.crossed = false; this.outT = 0;
     this.hive = { red: { up: -1, w: 5 }, blue: { up: 1, w: 5 } }; // up: -1 audience CELL, +1 far CELL; w = weight in POLLEN (3 NECTAR = 5), 8 tips it
-    const r = FIELD.ballR;
-    for (let i = 0; i < 4; i++) { this.ball(1.3 + r + i * 2.85, 1.3 + r); this.ball(142.7 - r - i * 2.85, 142.7 - r); }
+    this.solids = [...FIELD.solids, ...hiveLegs(cfg.tall || 18)];
+    for (let i = 0; i < 4; i++) { this.ball(2.73 + i * 2.887, 2.73); this.ball(141.27 - i * 2.887, 141.27); }
     for (const s of FIELD.solids) if (s.t === 'flower') this.flowers[s.n] = [[0, 4]];
     this.presses = this.o.presses.slice(); this.pressAt = 0; this.btn = null; this.edges = {};
     this.resolve(true); this.rec(true);
@@ -65,9 +80,10 @@ class Sim {
   toLocal(px, py) { const c = Math.cos(this.h), s = Math.sin(this.h), dx = px - this.x, dy = py - this.y; return [dx * c + dy * s, -dx * s + dy * c]; }
   corners() { const c = this.c; return [this.toField(c.front, c.left), this.toField(c.front, -c.right), this.toField(-c.back, -c.right), this.toField(-c.back, c.left)]; }
   box() { const p = this.corners(), xs = p.map(q => q[0]), ys = p.map(q => q[1]); return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }; }
-  overlap(r) { // push-out vector if the robot overlaps the rectangle r
-    const P = this.corners(), c = Math.cos(this.h), s = Math.sin(this.h), R = [[r.x0, r.y0], [r.x1, r.y0], [r.x1, r.y1], [r.x0, r.y1]]; let best = null;
-    for (const [ax, ay] of [[1, 0], [0, 1], [c, s], [-s, c]]) {
+  overlap(r) { // push-out vector if the robot overlaps r, a rectangle or a convex outline (p)
+    const P = this.corners(), c = Math.cos(this.h), s = Math.sin(this.h), R = r.p || [[r.x0, r.y0], [r.x1, r.y0], [r.x1, r.y1], [r.x0, r.y1]]; let best = null;
+    const axes = [[c, s], [-s, c]]; for (let i = 0; i < R.length; i++) { const a = R[i], b = R[(i + 1) % R.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); axes.push([-(b[1] - a[1]) / L, (b[0] - a[0]) / L]); }
+    for (const [ax, ay] of axes) {
       let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;
       for (const p of P) { const d = p[0] * ax + p[1] * ay; a0 = Math.min(a0, d); a1 = Math.max(a1, d); }
       for (const p of R) { const d = p[0] * ax + p[1] * ay; b0 = Math.min(b0, d); b1 = Math.max(b1, d); }
@@ -77,7 +93,7 @@ class Sim {
     return best;
   }
   inZone(a) { return !!this.overlap(FIELD.zones[a]); }
-  onWall() { const b = this.box(); return b.x0 < 1.45 || b.y0 < 1.45 || b.x1 > 142.55 || b.y1 > 142.55; }
+  onWall() { const b = this.box(); return b.x0 < W0 + 0.15 || b.y0 < W0 + 0.15 || b.x1 > W1 - 0.15 || b.y1 > W1 - 0.15; }
   hit(name, sx, sy) { // stop the speed going into the thing we hit
     const L = Math.hypot(sx, sy) || 1, nx = sx / L, ny = sy / L, c = Math.cos(this.h), s = Math.sin(this.h);
     const vx = this.vf * c - this.vl * s, vy = this.vf * s + this.vl * c, vn = vx * nx + vy * ny;
@@ -88,11 +104,11 @@ class Sim {
   resolve(quiet) {
     for (let k = 0; k < 3; k++) {
       const b = this.box(); let dx = 0, dy = 0; const w = [];
-      if (b.x0 < 1.3) { dx = 1.3 - b.x0; w.push(['wred', 1, 0]); } if (b.x1 > 142.7) { dx = 142.7 - b.x1; w.push(['wblue', -1, 0]); }
-      if (b.y0 < 1.3) { dy = 1.3 - b.y0; w.push(['waudience', 0, 1]); } if (b.y1 > 142.7) { dy = 142.7 - b.y1; w.push(['wfar', 0, -1]); }
+      if (b.x0 < W0) { dx = W0 - b.x0; w.push(['wred', 1, 0]); } if (b.x1 > W1) { dx = W1 - b.x1; w.push(['wblue', -1, 0]); }
+      if (b.y0 < W0) { dy = W0 - b.y0; w.push(['waudience', 0, 1]); } if (b.y1 > W1) { dy = W1 - b.y1; w.push(['wfar', 0, -1]); }
       this.x += dx; this.y += dy; if (!quiet) for (const q of w) this.hit(...q);
       let any = w.length > 0;
-      for (const s of FIELD.solids) { const m = this.overlap(s); if (m) { this.x += m[0]; this.y += m[1]; any = true; if (!quiet) this.hit(s.n, m[0], m[1]); } }
+      for (const s of this.solids) { const m = this.overlap(s); if (m) { this.x += m[0]; this.y += m[1]; any = true; if (!quiet) this.hit(s.n, m[0], m[1]); } }
       if (!any) break;
     }
   }
@@ -145,10 +161,10 @@ class Sim {
       if (f < c.front + r && f > -c.back - r && l < c.left + r && l > -c.right - r) {
         if (inn && f > c.front - 1 && Math.abs(l) <= c.intakeW / 2 && this.held < c.holds) { if (this.pickT <= 0) { b.in = false; b.log.push([this.t, null]); this.held++; this.pickT = 0.15; this.ev('ball', `Picked up a POLLEN (holding ${this.held})`); } continue; }
         const opts = [[c.front + r - f, 1, 0], [f + c.back + r, -1, 0], [c.left + r - l, 0, 1], [l + c.right + r, 0, -1]].sort((p, q) => p[0] - q[0])[0];
-        const [nx, ny] = this.toField(f + opts[1] * opts[0], l + opts[2] * opts[0]); b.x = clamp(nx, 1.3 + r, 142.7 - r); b.y = clamp(ny, 1.3 + r, 142.7 - r); const L = b.log[b.log.length - 1]; if (this.t - L[0] > 0.02) b.log.push([this.t, b.x, b.y]);
+        const [nx, ny] = this.toField(f + opts[1] * opts[0], l + opts[2] * opts[0]); b.x = clamp(nx, W0 + r, W1 - r); b.y = clamp(ny, W0 + r, W1 - r); const L = b.log[b.log.length - 1]; if (this.t - L[0] > 0.02) b.log.push([this.t, b.x, b.y]);
       }
     }
-    if (inn && this.held < c.holds && this.flowerT <= 0) for (const s of FIELD.solids) if (s.t === 'flower') { const F = this.flowers[s.n], left = F[F.length - 1][1]; if (!left) continue; const [f, l] = this.toLocal(clamp((s.x0 + s.x1) / 2, 4, 140), clamp((s.y0 + s.y1) / 2, 4, 140)); if (Math.abs(l) < Math.max(1.8, c.intakeW / 2) && f > 0 && f < c.front + 6) { F.push([this.t, left - 1]); this.held++; this.flowerT = 0.4; this.ev('ball', `Took a POLLEN from the ${s.n} (holding ${this.held})`); } }
+    if (inn && this.held < c.holds && this.flowerT <= 0) for (const s of FIELD.solids) if (s.t === 'flower') { const F = this.flowers[s.n], left = F[F.length - 1][1]; if (!left) continue; const [f, l] = this.toLocal(...s.ball); if (Math.abs(l) < Math.max(1.8, c.intakeW / 2) && f > 0 && f < c.front + 3.5) { F.push([this.t, left - 1]); this.held++; this.flowerT = 0.4; this.ev('ball', `Took a POLLEN from the ${s.n} (holding ${this.held})`); } }
     this.maxHeld = Math.max(this.maxHeld, this.held);
     if (feed < -0.1 && this.held > 0 && this.outT <= 0) { this.held--; this.outT = 0.3; const [bx, by] = this.toField(c.front + 3, 0); this.ball(clamp(bx, 3, 141), clamp(by, 3, 141)); this.ev('ball', `Pushed a POLLEN out the front (holding ${this.held})`); }
     if (inn && gateOpen && this.held > 0 && this.fly > 0.3) { this.feedT += dt * Math.min(1, feed * 1.5); if (this.feedT > 0.22) { this.feedT = 0; this.fire(); } } else if (!inn) this.feedT = 0;
@@ -157,7 +173,7 @@ class Sim {
     this.held--; for (const n in this.motors) if (this.motors[n].role === 'shoot') this.motors[n].vel *= 0.84;
     const a = this.o.alliance, H = this.hive[a], ty = 72 + H.up * FIELD.cellY, tx = FIELD.hiveX[a]; let ang = this.h; const tm = this.motors[this.c.turret]; if (tm) ang += tm.ticks / this.c.turretTpd * Math.PI / 180;
     const dx = tx - this.x, dy = ty - this.y, d = Math.hypot(dx, dy), miss = Math.abs(dx * Math.sin(ang) - dy * Math.cos(ang)), ahead = dx * Math.cos(ang) + dy * Math.sin(ang) > 0;
-    const own = (this.y - 72) * H.up > FIELD.cellY; const side = H.up < 0 ? 'audience' : 'far';
+    const own = (this.y - 72) * H.up > FIELD.cellEnd; const side = H.up < 0 ? 'audience' : 'far';
     let why = !own ? `the ${side}-side CELL is up, and the robot is not on that side` : !ahead ? 'it is facing away from the HIVE' : miss > 8.5 ? `it is aimed ${miss.toFixed(0)} in to the side of the CELL` : d > 90 ? `it is ${d.toFixed(0)} in away` : null;
     this.shots.push({ t: this.t, x: this.x, y: this.y, a: ang, d: why ? Math.min(d, 60) : d, ok: !why });
     if (why) this.ev('miss', 'Shot misses: ' + why, { x: this.x, y: this.y });

@@ -1,0 +1,20 @@
+// Checks the simulator's field and robot sizes against the official field CAD (am-5850) and the team's robot CAD, in inches.
+const fs = require('fs'), path = require('path'), src = path.join(__dirname, '../src');
+const { FIELD: F, ROBOTS: R, hiveLegs } = new Function(fs.readFileSync(path.join(src, 'sim.js'), 'utf8') + ';return { FIELD, ROBOTS, hiveLegs }')();
+let bad = 0; const near = (n, got, want, tol = 0.1) => { const ok = got.every((g, i) => Math.abs(g - want[i]) <= tol); if (!ok) bad++; console.log(ok ? 'ok  ' : 'BAD ', n, got.map(x => +x.toFixed(2)).join(' '), ok ? '' : '| CAD ' + want.join(' ')); };
+const bb = p => [Math.min(...p.map(q => q[0])), Math.max(...p.map(q => q[0])), Math.min(...p.map(q => q[1])), Math.max(...p.map(q => q[1]))];
+const z = o => [o.x0, o.x1, o.y0, o.y1], cell = (a, e, p) => bb(p.map(([x, d]) => [F.hiveX[a] + x, 72 + e * d]));
+near('walls, inside faces', [F.wall0, F.wall1], [1.33, 142.67]);
+near('red LOADING ZONE tape', z(F.zones.red).slice(1), [12.9, 95.91, 118.6]); near('blue LOADING ZONE tape', [F.zones.blue.x0, F.zones.blue.y0, F.zones.blue.y1], [131.1, 25.4, 48.09]);
+near('red GARDEN tape', z(F.gardens.red), [1.9, 24.59, 1.9, 3.9]); near('blue GARDEN tape', z(F.gardens.blue), [119.41, 142.1, 140.1, 142.1]);
+near('red CELL up', cell('red', -1, F.cellUp), [48.76, 69.76, 52.6, 70.38]); near('red CELL down', cell('red', 1, F.cellDown), [48.76, 69.76, 79.23, 97.13], 0.2);
+near('blue CELL up', cell('blue', 1, F.cellUp), [74.26, 95.26, 73.62, 91.4]); near('blue CELL down', cell('blue', -1, F.cellDown), [74.26, 95.26, 46.87, 64.77], 0.2);
+const s = n => F.solids.find(o => o.n.includes(n));
+near('HIVE frame red', z(s('red side')), [47.27, 49.25, 52.53, 91.47]); near('HIVE frame blue', z(s('blue side')), [94.75, 96.73, 52.53, 91.47]);
+near('FLOWER red wall', bb(s('red wall').p).slice(1), [6.37, 45.27, 51.94]); near('FLOWER far wall', bb(s('far wall').p).slice(0, 3), [45.27, 51.94, 137.63]);
+near('FLOWER blue wall', [bb(s('blue wall').p)[0], ...bb(s('blue wall').p).slice(2)], [137.63, 92.06, 98.73]); near('FLOWER audience', [...bb(s('audience').p).slice(0, 2), bb(s('audience').p)[3]], [92.06, 98.73, 6.37]);
+near('POLLEN, NECTAR diameter', [F.ballR * 2, F.nectarR * 2], [2.8, 3.6], 0.03);
+near('leg at 40 in high', [Math.max(...hiveLegs(40)[0].p.map(p => p[0]))], [59.6], 0.4);
+near('robot from wheel centre', [R.main.front, R.main.back, R.main.left, R.main.right], [8.06, 6.07, 6.89, 6.89], 0.02);
+const b = fs.readFileSync(path.join(src, 'robot.png')); near('robot picture shape', [b.readUInt32BE(16) / b.readUInt32BE(20)], [13.78 / 14.13], 0.005);
+console.log(bad ? bad + ' wrong' : 'all sizes match the CAD'); process.exit(bad ? 1 : 0);
