@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BIOBUZZ Auto Simulator</title>
+<style>
+:root{--bg:#000;--p1:#0a0a0c;--p2:#111114;--line:rgba(255,255,255,.09);--ink:rgba(255,255,255,.95);--mut:rgba(255,255,255,.62);--red:#e11d2e;--redh:#ff3b4e;--reds:#ff5a69;--blue:#3b82f6;--ease:cubic-bezier(.16,1,.3,1);--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--redh);outline-offset:2px}
+header{display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+h1{font-size:22px;letter-spacing:-.035em;font-weight:700;margin:0 auto 0 0;line-height:1.1}
+.lab{font:600 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--mut);display:flex;align-items:center;gap:8px}.lab::before{content:"";width:14px;height:2px;background:var(--red)}
+.pill{border:0;border-radius:999px;background:var(--red);color:#fff;font-weight:600;padding:10px 24px;transition:background .3s var(--ease),transform .3s var(--ease)}.pill:hover{background:var(--redh)}.pill:active{transform:scale(.97)}.pill:disabled{opacity:.6;cursor:default}
+.gh{border:1px solid var(--line);background:var(--p2);border-radius:999px;padding:7px 14px;font-size:14px;white-space:nowrap;transition:border-color .3s}.gh:hover{border-color:rgba(255,255,255,.3)}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--p1)}.seg button{border:0;background:none;border-radius:999px;padding:6px 14px;color:var(--mut);font-size:14px;font-weight:600}.seg button[aria-pressed=true]{background:rgba(255,255,255,.12);color:var(--ink)}.seg .r[aria-pressed=true]{background:var(--red);color:#fff}.seg .b[aria-pressed=true]{background:#1d4ed8;color:#fff}
+select,input[type=text],input[type=number]{background:var(--p2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:0}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,calc(100vh - 208px)) minmax(400px,1fr);gap:16px;padding:16px 20px}
+.left{min-width:0;display:flex;flex-direction:column;gap:12px}
+#field{width:100%;aspect-ratio:1;display:block;border-radius:18px;border:1px solid var(--line);background:var(--p1);touch-action:none}
+.bar{display:flex;align-items:center;gap:12px}.bar button{flex:none}
+.play{width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#000;display:grid;place-items:center}.play svg{width:18px;height:18px;fill:currentColor}
+.tl{flex:1;position:relative;height:44px;display:flex;align-items:center}.tl input{width:100%;margin:0;accent-color:var(--red);position:relative;z-index:1}
+#marks{position:absolute;left:8px;right:8px;top:4px;height:8px}#marks i{position:absolute;width:3px;height:8px;border-radius:2px;margin-left:-1px;background:var(--mut)}
+.nums{display:grid;grid-template-columns:repeat(6,1fr);border:1px solid var(--line);border-radius:14px;background:var(--p1);overflow:hidden}.nums div{padding:7px 12px;border-right:1px solid var(--line);min-width:0}.nums div:last-child{border:0}.nums span{display:block;font-size:12px;color:var(--mut)}.nums b{font:600 17px/1.2 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.panel{min-width:0;min-height:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:18px;background:var(--p1);overflow:hidden}
+.tabs{display:flex;border-bottom:1px solid var(--line);padding:0 10px}.tabs button{border:0;background:none;padding:14px 14px 12px;color:var(--mut);font-weight:600;border-bottom:2px solid transparent}.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--red)}
+.pane{flex:1;min-height:0;display:flex;flex-direction:column}.pane[hidden]{display:none}.scroll{overflow:auto;padding:18px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px;align-items:center}
+.files{display:flex;gap:6px;padding:0 14px 10px;flex-wrap:wrap;max-height:112px;overflow:auto}.files span{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;font:13px var(--mono)}.files span.on{border-color:var(--red);background:rgba(225,29,46,.14)}.files button{border:0;background:none;padding:5px 9px}.files .x{padding:5px 8px 5px 2px;color:var(--mut)}.files .x:hover{color:var(--reds)}
+.ed{flex:1;min-height:260px;position:relative;border-top:1px solid var(--line);background:#050506;overflow:hidden}
+.ed textarea,.gut{font:13px/20px var(--mono);tab-size:4}.ed textarea{position:absolute;inset:0 0 0 52px;width:calc(100% - 52px);height:100%;border:0;background:none;resize:none;padding:10px 12px;white-space:pre;overflow:auto;outline:0}
+.gut{position:absolute;left:0;top:0;width:52px;padding:10px 10px 10px 0;text-align:right;color:rgba(255,255,255,.4);white-space:pre;user-select:none}
+#hl{position:absolute;left:0;right:0;height:20px;background:rgba(225,29,46,.28);border-left:3px solid var(--red);display:none;pointer-events:none}
+.err{border:1px solid rgba(225,29,46,.6);background:rgba(225,29,46,.12);border-radius:14px;padding:14px 16px;margin-bottom:18px}.err b{display:block;margin-bottom:4px}.err p{margin:0 0 10px;overflow-wrap:anywhere}
+.score{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;margin:10px 0 22px}.score strong{font-size:56px;line-height:.9;letter-spacing:-.05em}.score ul{list-style:none;margin:0;padding:0;color:var(--mut);font-size:14px}.score .y{color:var(--ink)}
+.evs{list-style:none;margin:10px 0 22px;padding:0}.evs button{display:grid;grid-template-columns:52px 1fr;gap:10px;width:100%;text-align:left;border:0;background:none;padding:7px 6px;border-radius:8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.evs button:hover{background:var(--p2)}.evs time{font:13px/22px var(--mono);color:var(--mut)}.evs .bad{color:var(--reds)}.evs .tip,.evs .shot{color:#ffd24a}.evs .future{opacity:.42}
+pre{margin:10px 0 0;background:var(--p2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:13px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;min-height:64px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px 16px;margin:12px 0 26px}.grid label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}.grid input,.grid select{color:var(--ink);font-size:15px;width:100%}.note{color:var(--mut);font-size:14px;margin:8px 0 0;max-width:62ch}
+.start{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--mut)}.start input{width:78px;color:var(--ink)}.start label{display:flex;gap:6px;align-items:center}
+#drop{position:fixed;inset:12px;border:2px dashed var(--red);border-radius:18px;background:rgba(0,0,0,.82);display:none;place-items:center;font-size:28px;font-weight:700;letter-spacing:-.03em;z-index:9}
+@media(max-width:940px){main{grid-template-columns:minmax(0,1fr);padding:12px}.panel{min-height:560px}.nums{grid-template-columns:repeat(3,1fr)}.nums div:nth-child(3){border-right:0}.nums div:nth-child(-n+3){border-bottom:1px solid var(--line)}header{padding:12px}h1{width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>BIOBUZZ Auto Simulator</h1>
+  <div class="seg" role="group" aria-label="Alliance"><button class="r" id="red">Red</button><button class="b" id="blue">Blue</button></div>
+  <select id="op" aria-label="OpMode to run"></select>
+  <button class="pill" id="run">Run auto</button>
+</header>
+<main>
+  <section class="left">
+    <canvas id="field" aria-label="Field seen from above. Drag the robot to change where it starts."></canvas>
+    <div class="bar">
+      <button class="play" id="play" aria-label="Play"></button>
+      <div class="tl"><div id="marks"></div><input type="range" id="seek" min="0" max="30.5" step="0.02" value="0" aria-label="Match time"></div>
+      <select id="speed" aria-label="Playback speed"><option value=".25">0.25x</option><option value=".5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="4">4x</option></select>
+    </div>
+    <div class="nums"><div><span>Time</span><b id="nt">0.0 s</b></div><div><span>X</span><b id="nx"></b></div><div><span>Y</span><b id="ny"></b></div><div><span>Heading</span><b id="nh"></b></div><div><span>Balls held</span><b id="nb"></b></div><div><span>Points</span><b id="np"></b></div></div>
+  </section>
+  <section class="panel">
+    <div class="tabs" role="tablist"><button role="tab" data-t="code">Code</button><button role="tab" data-t="res">Results</button><button role="tab" data-t="bot">Robot</button></div>
+    <div class="pane" id="p-code">
+      <div class="tools"><button class="gh" id="addf">Add .java files</button><button class="gh" id="addd">Add TeamCode folder</button><button class="gh" id="paste">New empty file</button><select id="ex" aria-label="Load an example"><option value="">Load an example</option></select></div>
+      <div class="files" id="files"></div>
+      <div class="ed"><div id="hl"></div><div class="gut" id="gut" aria-hidden="true"></div><textarea id="ta" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Java code" placeholder="Paste your auto here, or drop your .java files anywhere on this page."></textarea></div>
+      <input type="file" id="fi" multiple accept=".java" hidden><input type="file" id="di" webkitdirectory hidden>
+    </div>
+    <div class="pane scroll" id="p-res"><div id="out"></div><div class="lab">Telemetry</div><pre id="tel"></pre></div>
+    <div class="pane scroll" id="p-bot">
+      <div class="lab">Start position</div>
+      <p class="note">Drag the robot on the field, or type it here. If your code calls setStartingPose or setPose, that position is used instead.</p>
+      <div class="start" style="margin:12px 0 26px"><label>X <input type="number" id="sx" step="0.5"></label><label>Y <input type="number" id="sy" step="0.5"></label><label>Heading <input type="number" id="sh" step="15"></label><button class="gh" id="sreset">Back to the wall</button></div>
+      <div class="lab">Robot</div><div class="grid" id="cfg"></div>
+      <div class="lab">Motors</div><p class="note" id="mnote">Run your auto once to see its motors here.</p><div class="grid" id="mot"></div>
+      <div class="lab">What is estimated</div>
+      <p class="note">The field, robot size and wheel positions come from the CAD. Speeds, shots and ball pickups are estimates: measure your real top speed and type it in above. Motor directions are trusted, so a motor that spins the wrong way on the real robot looks fine here. Always test on the field too.</p>
+    </div>
+  </section>
+</main>
+<div id="drop">Drop your code here</div>
+<script>
+/*CODE*/
+</script>
+<script>
+const EXAMPLES=/*EX*/, PIC=/*PIC*/;
+const $id=i=>document.getElementById(i),ctx=$id('field').getContext('2d'),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),R2D=180/Math.PI;
+const pic=new Image();pic.onload=()=>draw();pic.src=PIC;
+const KEY='biobuzz-auto-sim';let S0={};try{S0=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const st=Object.assign({files:[EXAMPLES[0]],cur:0,op:'',al:'red',robot:'main',cfg:{},map:{},presses:'',start:null,tab:'code'},S0);
+let res=null,t=0,playing=false,running=false,stale=false,drag=null,hover=null,busy=0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const cfg=()=>({...ROBOTS[st.robot],...st.cfg,map:st.map});
+const wallStart=()=>{const c=cfg();return st.al==='red'?{x:59.25,y:1.3+c.back,h:Math.PI/2}:{x:84.75,y:142.7-c.back,h:-Math.PI/2}};
+const startP=()=>st.start||wallStart();
+
+/* files */
+const strip=s=>s.replace(/\/\*[\s\S]*?\*\//g,' ').replace(/\/\/[^\n]*/g,' ');
+function ops(){const o=[];for(const f of st.files){const s=strip(f.text),re=/@(Autonomous|TeleOp)\b([\s\S]*?)\bclass\s+(\w+)/g;let m;while(m=re.exec(s)){const n=/name\s*=\s*"([^"]*)"/.exec(m[2]);o.push({cls:m[3],name:n?n[1]:m[3],auto:m[1]==='Autonomous',off:/@Disabled/.test(m[2])})}}return o.sort((a,b)=>(b.auto-a.auto)||(a.off-b.off))}
+function drawOps(){const o=ops();if(!o.some(q=>q.cls===st.op))st.op=o[0]?o[0].cls:'';$id('op').innerHTML=o.length?o.map(q=>`<option value="${q.cls}"${q.cls===st.op?' selected':''}>${esc(q.name)}${q.auto?'':' (TeleOp)'}</option>`).join(''):'<option value="">No auto in the code yet</option>'}
+function drawFiles(){st.cur=Math.min(st.cur,st.files.length-1);if(st.cur<0){st.files=[{name:'MyAuto.java',text:''}];st.cur=0}$id('files').innerHTML=st.files.map((f,i)=>`<span class="${i===st.cur?'on':''}"><button data-i="${i}">${esc(f.name)}</button><button class="x" data-x="${i}" aria-label="Remove ${esc(f.name)}">&times;</button></span>`).join('');$id('ta').value=st.files[st.cur].text;gutter();drawOps();$id('ta').scrollTop=0;sync();mark()}
+let nl=0;function gutter(){const n=$id('ta').value.split('\n').length;if(n!==nl){nl=n;$id('gut').textContent=Array.from({length:n},(_,i)=>i+1).join('\n')}}
+function sync(){$id('gut').style.transform=`translateY(${-$id('ta').scrollTop}px)`;placeHl()}
+let hlLine=0;function placeHl(){const h=$id('hl');h.style.display=hlLine?'block':'none';h.style.top=10+(hlLine-1)*20-$id('ta').scrollTop+'px'}
+function mark(){hlLine=0;if(res&&!stale){const e=res.error;if(e&&e.line&&(!res.sim||t>=res.endCode-.05)){if(e.file===st.files[st.cur].name)hlLine=e.line}else if(res.sim){const w=res.where(row(t)[6]);if(w.file===st.files[st.cur].name)hlLine=w.line}}const a=$id('ta'),y=hlLine*20;if(hlLine&&res&&!stale&&document.activeElement!==a&&(y<a.scrollTop+30||y>a.scrollTop+a.clientHeight-40)){a.scrollTop=Math.max(0,y-a.clientHeight/2);$id('gut').style.transform=`translateY(${-a.scrollTop}px)`}placeHl()}
+$id('files').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x){st.files.splice(+b.dataset.x,1);if(st.cur>=+b.dataset.x&&st.cur)st.cur--;changed()}else st.cur=+b.dataset.i;drawFiles();save()};
+$id('ta').oninput=()=>{const f=st.files[st.cur];f.text=$id('ta').value;const m=/public\s+(?:final\s+|abstract\s+)*class\s+(\w+)/.exec(strip(f.text));if(m&&f.name!==m[1]+'.java'){f.name=m[1]+'.java';const b=$id('files').querySelector(`[data-i="${st.cur}"]`);b.textContent=f.name}gutter();drawOps();changed();save()};
+$id('ta').onscroll=sync;$id('ta').onkeydown=e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();document.execCommand('insertText',false,'    ')}};
+function changed(){stale=true;mark();$id('run').textContent='Run auto'}
+async function addFiles(list){let a=[];for(const f of list){const p=f.webkitRelativePath||f.path_||f.name;if(!f.name.endsWith('.java')||/external[\\/]samples|[\\/]build[\\/]|[\\/]test[\\/]/.test(p))continue;a.push({name:f.name,text:(await f.text()).replace(/\r\n?/g,'\n')})}if(!a.length){show('res');$id('out').innerHTML='<div class="err"><b>No .java files found</b><p>Pick the files or the folder that holds your OpModes, usually TeamCode/src/main/java.</p></div>';return}if(st.files.every(f=>!f.text.trim()||EXAMPLES.some(x=>x.text===f.text)))st.files=[];for(const f of a){const i=st.files.findIndex(q=>q.name===f.name);if(i>=0)st.files[i]=f;else st.files.push(f)}const au=st.files.findIndex(f=>/@Autonomous/.test(strip(f.text)));st.cur=Math.max(0,au);st.op='';changed();drawFiles();show('code');save()}
+$id('addf').onclick=()=>$id('fi').click();$id('addd').onclick=()=>$id('di').click();for(const i of['fi','di'])$id(i).onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
+$id('paste').onclick=()=>{st.files.push({name:'NewFile'+(st.files.length+1)+'.java',text:''});st.cur=st.files.length-1;drawFiles();$id('ta').focus();save()};
+$id('ex').innerHTML+=EXAMPLES.map((e,i)=>`<option value="${i}">${esc(/name = "Example: ([^"]*)"/.exec(e.text)[1])}</option>`).join('');
+$id('ex').onchange=e=>{const x=EXAMPLES[e.target.value];e.target.value='';if(!x)return;const i=st.files.findIndex(f=>f.name===x.name);if(st.files.every(f=>!f.text.trim()||EXAMPLES.some(q=>q.text===f.text)))st.files=[{...x}];else if(i>=0)st.files[i]={...x};else st.files.push({...x});st.cur=Math.max(0,st.files.findIndex(f=>f.name===x.name));st.op=x.name.replace('.java','');changed();drawFiles();save();run()};
+addEventListener('dragover',e=>{e.preventDefault();$id('drop').style.display='grid'});addEventListener('dragleave',e=>{if(!e.relatedTarget)$id('drop').style.display='none'});
+addEventListener('drop',async e=>{e.preventDefault();$id('drop').style.display='none';const out=[],walk=async n=>{if(n.isFile){const f=await new Promise((a,b)=>n.file(a,b));f.path_=n.fullPath;out.push(f)}else{const r=n.createReader();for(;;){const q=await new Promise((a,b)=>r.readEntries(a,b));if(!q.length)break;for(const x of q)await walk(x)}}};const ns=[...e.dataTransfer.items].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);for(const n of ns)await walk(n);addFiles(out)});
+
+/* running */
+async function run(){if(running)return;running=true;playing=false;$id('run').disabled=true;$id('run').textContent='Running';
+  try{res=await runOpMode(st.files.map(f=>({...f})),st.op,cfg(),startP(),{alliance:st.al,presses:st.presses.split(/[\s,]+/).filter(Boolean)},p=>{$id('run').textContent='Running '+Math.round(p*100)+'%';return new Promise(r=>setTimeout(r))})}
+  catch(e){console.error(e);res={error:{msg:'The simulator itself had a problem: '+e.message,when:'running'}}}
+  running=false;stale=false;$id('run').disabled=false;$id('run').textContent='Run again';
+  if(res.sim){const s=res.sim,m=Object.values(s.motors),moved=s.trace.some(q=>Math.hypot(q[1]-s.trace[0][1],q[2]-s.trace[0][2])>.5||Math.abs(q[3]-s.trace[0][3])>.05);if(!moved&&!s.paths.length&&!res.error){const n=m.filter(q=>q.role.length===2).length;s.events.push({t:0,type:'warn',text:n?'The robot never moved. The code did not give the drive motors any power for long enough.':'The robot never moved, because no drive motors were recognised. Set them in the Robot tab.'})}s.events.sort((a,b)=>a.t-b.t);
+    if(s.startPose&&s.paths.length===0&&0)st.start=st.start;$id('seek').max=s.trace[s.trace.length-1][0].toFixed(2)}
+  show('res');results();motors();marks();seek(0);if(res.sim&&!(res.error&&res.error.t<=0))play(true)}
+$id('run').onclick=run;
+function row(T){const a=res.sim.trace;let lo=0,hi=a.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(a[m][0]<=T)lo=m;else hi=m-1}return a[lo]}
+function pose(T){if(!res||!res.sim||stale&&t===0&&!playing){const p=startP();return[0,p.x,p.y,p.h,4,0]}const a=res.sim.trace,r=row(T),n=a[a.indexOf(r)+1];if(!n||n[0]-r[0]<1e-6)return r;const k=clamp((T-r[0])/(n[0]-r[0]),0,1);return[T,r[1]+(n[1]-r[1])*k,r[2]+(n[2]-r[2])*k,r[3]+(n[3]-r[3])*k,r[4],r[5]]}
+const BAD=['hit','wall','rule','warn','miss'];
+function results(){const o=$id('out');let h='';const e=res&&res.error;if(e)h+=`<div class="err"><b>${e.when==='running'?`Your code crashed${e.t>0?' at '+e.t.toFixed(1)+' s':' during INIT'}`:'The code cannot run yet'}</b><p>${esc(e.msg)}</p>${e.line?`<button class="gh" id="goto">Go to ${esc(e.file)}, line ${e.line}</button>`:''}</div>`;
+  if(res&&res.sim){const s=res.score,y=(b,a,c)=>`<li class="${b?'y':''}">${b?a:c}</li>`;h+=`<div class="lab">Auto points, estimated</div><div class="score"><strong>${s.total}</strong><ul>${y(s.leave,'Leave: 3','Leave: no')}${y(s.park,'Park in the LOADING ZONE: 5','Park in the LOADING ZONE: no')}${y(s.tips,`HIVE tips: ${s.tips} x 20`,'HIVE tips: none')}</ul></div><div class="lab">What happened</div><ul class="evs">${res.sim.events.map(v=>`<li><button data-at="${Math.max(0,v.t)}" class="${BAD.includes(v.type)?'bad':v.type}"><time>${v.t<=0?'INIT':v.t.toFixed(1)+' s'}</time><span>${esc(v.text)}</span></button></li>`).join('')||'<li class="note">Nothing special.</li>'}</ul>`}
+  else if(!e)h='<p class="note" style="margin-bottom:22px">Press Run auto. You will see the points, every shot and every wall hit here.</p>';o.innerHTML=h;if($id('goto'))$id('goto').onclick=()=>go(e.file,e.line)}
+$id('out').onclick=e=>{const b=e.target.closest('[data-at]');if(b){play(false);seek(+b.dataset.at)}};
+function go(f,l){const i=st.files.findIndex(q=>q.name===f);if(i<0)return;st.cur=i;show('code');drawFiles();hlLine=l;$id('ta').scrollTop=Math.max(0,l*20-160);sync()}
+function marks(){$id('marks').innerHTML=res&&res.sim?res.sim.events.filter(e=>e.t>0&&e.type!=='info').map(e=>`<i style="left:${e.t/+$id('seek').max*100}%;background:${BAD.includes(e.type)?'var(--reds)':e.type==='ball'?'#6b7280':'#ffd24a'}"></i>`).join(''):''}
+
+/* playback */
+const IC={p:'<svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></svg>',s:'<svg viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg>'};
+let last=0;function play(b){if(b&&(!res||!res.sim)){run();return}if(b&&t>=+$id('seek').max-.05)t=0;playing=b;$id('play').innerHTML=b?IC.s:IC.p;$id('play').setAttribute('aria-label',b?'Pause':'Play');if(b){last=performance.now();requestAnimationFrame(frame)}}
+function frame(n){if(!playing)return;t+=clamp((n-last)/1e3,0,.1)*+$id('speed').value;last=n;const m=+$id('seek').max;if(t>=m){t=m;play(false)}seek(t,1);if(playing)requestAnimationFrame(frame)}
+let telI=-2;function seek(T,soft){t=T;$id('seek').value=T;const p=pose(T),c=cfg();$id('nt').textContent=T.toFixed(1)+' s';$id('nx').textContent=p[1].toFixed(1);$id('ny').textContent=p[2].toFixed(1);$id('nh').textContent=(wrapA(p[3])*R2D).toFixed(0)+'°';$id('nb').textContent=p[4];
+  if(res&&res.sim){const s=Object.create(res.sim);s.x=p[1];s.y=p[2];s.h=p[3];Object.defineProperty(s,'tips',{value:res.sim.tipLog.filter(q=>q[0]<=T).length});$id('np').textContent=s.score().total;const r=row(T);if(r[7]!==telI||!soft){telI=r[7];$id('tel').textContent=r[7]>=0?res.sim.tel[r[7]]:'No telemetry yet.'}for(const b of $id('out').querySelectorAll('[data-at]'))b.classList.toggle('future',+b.dataset.at>T+.01)}else{$id('np').textContent='0';$id('tel').textContent='No telemetry yet.'}
+  if(st.tab==='code')mark();draw()}
+$id('play').onclick=()=>play(!playing);$id('seek').oninput=e=>{play(false);seek(+e.target.value)};
+addEventListener('keydown',e=>{if(/^(TEXTAREA|INPUT|SELECT|BUTTON)$/.test(e.target.tagName))return;if(e.key===' '){e.preventDefault();play(!playing)}if(e.key==='ArrowRight'||e.key==='ArrowLeft'){play(false);seek(clamp(t+(e.key==='ArrowRight'?.1:-.1),0,+$id('seek').max))}});
+
+/* the field */
+const RED='#ef4444',BLU='#4b8dfc';let U=5,W=0;
+const X=x=>x*U,Y=y=>(144-y)*U;
+function rr(x0,y0,x1,y1,r,f,s){ctx.beginPath();ctx.roundRect(X(x0),Y(y1),(x1-x0)*U,(y1-y0)*U,r*U);if(f){ctx.fillStyle=f;ctx.fill()}if(s){ctx.strokeStyle=s;ctx.stroke()}}
+function dot(x,y,r,f,s){ctx.beginPath();ctx.arc(X(x),Y(y),r*U,0,7);ctx.fillStyle=f;ctx.fill();if(s){ctx.strokeStyle=s;ctx.stroke()}}
+function txt(s,x,y,f,sz=2.6,a='center',rot=0){ctx.save();ctx.translate(X(x),Y(y));ctx.rotate(rot);ctx.fillStyle=f;ctx.font=`600 ${Math.max(9,sz*U)}px -apple-system,"Segoe UI",sans-serif`;ctx.textAlign=a;ctx.textBaseline='middle';ctx.fillText(s,0,0);ctx.restore()}
+function line(P,c,w,d){if(P.length<2)return;ctx.beginPath();P.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1])));ctx.strokeStyle=c;ctx.lineWidth=w*U;ctx.setLineDash(d?d.map(v=>v*U):[]);ctx.lineJoin=ctx.lineCap='round';ctx.stroke();ctx.setLineDash([])}
+function draw(){if(!W)return;const s=res&&res.sim&&!stale?res.sim:null,p=pose(t),c=s?s.c:cfg();ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);ctx.clearRect(0,0,W,W);ctx.lineWidth=1;
+  ctx.fillStyle='#1c1c21';ctx.fillRect(0,0,W,W);ctx.strokeStyle='rgba(255,255,255,.075)';ctx.lineWidth=1;for(const v of FIELD.seams){ctx.beginPath();ctx.moveTo(X(v),0);ctx.lineTo(X(v),W);ctx.moveTo(0,Y(v));ctx.lineTo(W,Y(v));ctx.stroke()}
+  ctx.setLineDash([U*2,U*2]);ctx.strokeStyle='rgba(255,255,255,.22)';ctx.beginPath();ctx.moveTo(X(72),0);ctx.lineTo(X(72),W);ctx.stroke();ctx.setLineDash([]);
+  ctx.lineWidth=.6*U;for(const[a,col]of[['red',RED],['blue',BLU]]){const z=FIELD.zones[a],g=FIELD.gardens[a];rr(z.x0,z.y0,z.x1,z.y1,.4,col+'22',col);ctx.lineWidth=.3*U;rr(g.x0,g.y0,g.x1,g.y1,.3,col+'18',col+'aa');ctx.lineWidth=.6*U;txt('LOADING ZONE',(z.x0+z.x1)/2,(z.y0+z.y1)/2,'rgba(255,255,255,.7)',2,'center',-Math.PI/2)}
+  // hives
+  const hv={red:-1,blue:1};if(s)for(const q of s.tipLog)if(q[0]<=t)hv[q[1]]=q[2];
+  for(const[a,col]of[['red',RED],['blue',BLU]]){const x=FIELD.hiveX[a];rr(x-1,58,x+1,86,.5,'#3a3a42');for(const e of[-1,1]){const y=72+e*FIELD.cellY,up=hv[a]===e;ctx.beginPath();for(let i=0;i<6;i++){const g=i*Math.PI/3;ctx[i?'lineTo':'moveTo'](X(x+9.6*Math.cos(g)),Y(y+9.6*Math.sin(g)))}ctx.closePath();ctx.fillStyle=up?col+'55':'#26262c';ctx.fill();ctx.lineWidth=.5*U;ctx.strokeStyle=up?col:'rgba(255,255,255,.2)';ctx.stroke();txt(up?'UP':'down',x,y,up?'#fff':'rgba(255,255,255,.55)',2.6)}}
+  for(const o of FIELD.solids){if(o.t==='bar')rr(o.x0,o.y0,o.x1,o.y1,.4,'#8b8b95');else{const f=s?s.flowers[o.n].filter(q=>q[0]<=t).pop()[1]:4,x=clamp((o.x0+o.x1)/2,4.4,139.6),y=clamp((o.y0+o.y1)/2,4.4,139.6);dot(x,y,3.3,'#15803d','#4ade80');txt(f,x,y,'#fff',3)}}
+  // walls
+  ctx.fillStyle='#4a4a54';ctx.fillRect(0,0,W,1.3*U);ctx.fillRect(0,W-1.3*U,W,1.3*U);ctx.fillStyle=RED;ctx.fillRect(0,0,1.3*U,W);ctx.fillStyle=BLU;ctx.fillRect(W-1.3*U,0,1.3*U,W);
+  txt('AUDIENCE',72,3.4,'rgba(255,255,255,.5)',2);
+  // balls
+  if(s){for(const b of s.balls){let q=null;for(const l of b.log){if(l[0]>t)break;q=l}if(q&&q[1]!==null)dot(q[1],q[2],FIELD.ballR,'#facc15')}}else for(let i=0;i<4;i++){dot(2.7+i*2.85,2.7,1.4,'#facc15');dot(141.3-i*2.85,141.3,1.4,'#facc15')}
+  // paths, trail, shots
+  if(s){for(const q of s.paths){const on=q.t<=t;line(q.pts,on?'rgba(255,255,255,.55)':'rgba(255,255,255,.22)',.35,[1.4,1.4])}const T=[];for(const r of s.trace){if(r[0]>t)break;T.push(r.slice(1,3))}T.push([p[1],p[2]]);line(T,'#ff3b4e',.7);
+    for(const q of s.shots){const k=(t-q.t)/.6;if(k<0)continue;const ex=q.x+Math.cos(q.a)*q.d,ey=q.y+Math.sin(q.a)*q.d;if(k<1)dot(q.x+(ex-q.x)*k,q.y+(ey-q.y)*k,1.4*(1+Math.sin(k*Math.PI)*.7),'#facc15');else if(k<4)line([[q.x,q.y],[ex,ey]],`rgba(250,204,21,${.4*(1-(k-1)/3)})`,.25)}
+    for(const e of s.events)if((e.type==='hit'||e.type==='rule')&&e.x&&e.t<=t){ctx.beginPath();ctx.arc(X(e.x),Y(e.y),2*U,0,7);ctx.strokeStyle='#ffb020';ctx.lineWidth=.5*U;ctx.stroke()}}
+  // robot
+  ctx.save();ctx.translate(X(p[1]),Y(p[2]));ctx.rotate(-p[3]);const F=c.front*U,B=c.back*U,L=c.left*U,Rr=c.right*U,col=st.al==='red'?RED:BLU;ctx.beginPath();ctx.roundRect(-B,-L,F+B,L+Rr,.8*U);ctx.fillStyle=c.pic&&pic.complete?'rgba(10,10,12,.78)':'#2b2b33';ctx.fill();
+  if(c.pic&&pic.complete&&pic.naturalWidth){ctx.save();ctx.rotate(Math.PI/2);ctx.drawImage(pic,-L,-F,L+Rr,F+B);ctx.restore()}ctx.strokeStyle=col;ctx.lineWidth=.55*U;ctx.stroke();ctx.beginPath();ctx.moveTo(F+2.6*U,0);ctx.lineTo(F+.7*U,-1.6*U);ctx.lineTo(F+.7*U,1.6*U);ctx.closePath();ctx.fillStyle='#fff';ctx.fill();ctx.restore();
+  if(hover&&!drag){const a=hover[0]>110?'right':'left';txt(`${hover[0].toFixed(1)}, ${hover[1].toFixed(1)}`,hover[0]+(a==='left'?2.5:-2.5),Math.min(140,hover[1]+3),'rgba(255,255,255,.85)',2.4,a)}}
+function size(){const r=$id('field').clientWidth;if(!r)return;W=r;U=r/144;$id('field').width=$id('field').height=r*devicePixelRatio;draw()}new ResizeObserver(size).observe($id('field'));
+const at=e=>{const r=$id('field').getBoundingClientRect();return[(e.clientX-r.left)/U,144-(e.clientY-r.top)/U]};
+function place(x,y,h){const s=new Sim(cfg(),{x,y,h},{alliance:st.al});st.start={x:s.x,y:s.y,h};stale=true;t=0;$id('seek').value=0;inputs();seek(0)}
+$id('field').onpointerdown=e=>{const q=at(e),p=pose(t);if(Math.hypot(q[0]-p[1],q[1]-p[2])<10&&t<.05){play(false);drag=[q[0]-p[1],q[1]-p[2],p[3],0];$id('field').setPointerCapture(e.pointerId)}};
+$id('field').onpointermove=e=>{const q=at(e);if(drag){drag[3]=1;place(q[0]-drag[0],q[1]-drag[1],drag[2])}else{hover=q;const p=pose(t);$id('field').style.cursor=t<.05&&Math.hypot(q[0]-p[1],q[1]-p[2])<10?'grab':'crosshair';if(!playing)draw()}};
+$id('field').onpointerup=()=>{if(drag&&drag[3]){save();changed()}drag=null};$id('field').onpointerleave=()=>{hover=null;draw()};
+
+/* robot tab */
+function inputs(){const p=startP();$id('sx').value=+p.x.toFixed(1);$id('sy').value=+p.y.toFixed(1);$id('sh').value=Math.round(wrapA(p.h)*R2D)}
+for(const i of['sx','sy','sh'])$id(i).onchange=()=>{place(+$id('sx').value,+$id('sy').value,+$id('sh').value/R2D);changed();save()};$id('sreset').onclick=()=>{st.start=null;const p=startP();place(p.x,p.y,p.h);st.start=null;changed();save()};
+const CF=[['front','Center to front (in)'],['back','Center to back (in)'],['left','Center to left (in)'],['right','Center to right (in)'],['vf','Top speed forward (in/s)'],['vs','Top speed sideways (in/s)'],['tpi','Drive encoder ticks per inch'],['intakeW','Intake width (in)'],['holds','Balls it can hold'],['loop','Time per loop (ms)'],['turret','Turret motor name (if any)','text'],['camFlip','Limelight mounted','flip']];
+function robotTab(){const c=cfg();$id('cfg').innerHTML=`<label>Robot<select id="rb">${Object.entries(ROBOTS).map(([k,v])=>`<option value="${k}"${k===st.robot?' selected':''}>${v.name}</option>`).join('')}</select></label>`+CF.map(([k,n,ty])=>`<label>${n}${ty==='flip'?`<select data-k="${k}"><option value="">Upright</option><option value="1"${c[k]?' selected':''}>Upside down</option></select>`:`<input data-k="${k}" type="${ty||'number'}" step="any" value="${esc(c[k])}">`}</label>`).join('')+`<label>Buttons pressed in INIT<input type="text" id="pr" placeholder="dpad_up, a" value="${esc(st.presses)}"></label>`;
+  $id('rb').onchange=e=>{st.robot=e.target.value;st.cfg={};st.start=null;robotTab();inputs();changed();seek(0);save()};$id('pr').onchange=e=>{st.presses=e.target.value;changed();save()};
+  for(const i of $id('cfg').querySelectorAll('[data-k]'))i.onchange=()=>{const k=i.dataset.k;if(k==='turret')st.cfg[k]=i.value.trim();else if(k==='camFlip')st.cfg[k]=!!i.value;else{const v=+i.value;if(!(v>0)){i.value=cfg()[k];return}st.cfg[k]=v}changed();inputs();draw();save()}}
+const ROLE={fl:'Front left wheel',fr:'Front right wheel',bl:'Back left wheel',br:'Back right wheel',shoot:'Shooter',feed:'Intake or feeder',other:'Something else'};
+function motors(){const m=res&&res.sim?Object.values(res.sim.motors):[];if(!res||!res.sim)return;$id('mnote').textContent=m.length?'Guessed from the names in your code. Change any that are wrong, then run again.':'This auto uses no motors directly (Pedro drives the wheels).';$id('mot').innerHTML=m.map(q=>`<label>${esc(q.n)}<select data-m="${esc(q.n)}">${Object.entries(ROLE).map(([k,n])=>`<option value="${k}"${k===q.role?' selected':''}>${n}</option>`).join('')}</select></label>`).join('');for(const s of $id('mot').querySelectorAll('select'))s.onchange=()=>{st.map[s.dataset.m]=s.value;changed();save()}}
+function show(n){st.tab=n;for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.t===n);for(const k of['code','res','bot'])$id('p-'+k).hidden=k!==n;if(n==='code')mark();save()}
+document.querySelector('.tabs').onclick=e=>{if(e.target.dataset.t)show(e.target.dataset.t)};
+function alli(a){st.al=a;for(const k of['red','blue'])$id(k).setAttribute('aria-pressed',k===a)}for(const k of['red','blue'])$id(k).onclick=()=>{alli(k);st.start=null;stale=true;t=0;play(false);inputs();seek(0);changed();save()};
+$id('op').onchange=e=>{st.op=e.target.value;changed();save()};
+alli(st.al);$id('play').innerHTML=IC.p;robotTab();inputs();drawFiles();show(st.tab);results();size();seek(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# BIOBUZZ Auto Simulator
+
+Runs your real FTC autonomous code on a top-down BIOBUZZ field, so you can see where the robot goes before you test it for real.
+
+## Use it
+
+Open `index.html` in a browser. It is one file and works offline.
+
+1. Drop in your `.java` files or your TeamCode folder, paste code, or load an example.
+2. Pick red or blue and press **Run auto**.
+3. Play, pause or scrub through the run. The Results tab shows points, shots, wall hits and crashes.
+
+Your code stays in your browser. Nothing is uploaded.
+
+## What works
+
+Plain FTC SDK OpModes, goBILDA Pinpoint, Pedro Pathing 2, and Pedro Pathing 3 with Ivy. Road Runner, FTCLib and NextFTC are not supported.
+
+## What is estimated
+
+Top speed, shots and ball pickups are estimates. Enter your measured speeds in the Robot tab. Motor directions are trusted, so a motor that spins the wrong way on the real robot looks fine here. Always test on the field too.
+
+## Change it
+
+The source is in `src/`. Run `node build.js` to rebuild `index.html`, and `node test/run.js red examples/PedroShootPark.java` to run an auto without the page.
